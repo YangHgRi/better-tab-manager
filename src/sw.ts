@@ -43,6 +43,7 @@ import {
   storeLeftTabs,
   storeRightTabs,
   storeSelectedTabs,
+  storeTabs,
   storeTwoSideTabs,
 } from './background/tabs'
 import type { Message } from './core/messages'
@@ -142,6 +143,13 @@ const handleMessage = async (message: Message, sender: chrome.runtime.MessageSen
   switch (message.type) {
     case 'store-tabs':
       return storeHandlers[message.which](message.listId)
+    case 'store-window': {
+      // from the lists page itself: no openListPage handling, the page is already open
+      // and stays (storeTabs skips the extension's own pages)
+      const windowId = sender.tab?.windowId
+      if (windowId == null) return { stored: 0 }
+      return { stored: await storeTabs(await chrome.tabs.query({ windowId })) }
+    }
     case 'list-add':
       return addList(message.list, message.index)
     case 'list-update':

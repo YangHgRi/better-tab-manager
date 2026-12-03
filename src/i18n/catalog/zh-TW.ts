@@ -9,14 +9,23 @@ export const zhTW: Catalog = {
   'nav.settings': '設定',
 
   // list page — empty state
-  'lists.empty.title': '尚未儲存任何分頁',
-  'lists.empty.lead': '把開啟的分頁收合成一份整齊的清單。三種方式儲存第一份：',
+  'lists.empty.title': '儲存的分頁會顯示在這裡',
+  'lists.empty.lead': '儲存一個視窗的分頁，它們會在此頁面上變成一份清單。分頁會關閉，你可以隨時重新開啟整份清單或其中任何一個分頁。',
+  'lists.empty.storeNow': '儲存此視窗的分頁',
+  'lists.empty.storeNowNote': '除了此頁面以外的全部分頁。',
+  'lists.empty.nothingToStore': '此視窗中沒有其他可儲存的分頁。',
+  'lists.empty.waysHeading': '或隨時隨地儲存',
   'lists.empty.toolbarLabel': '工具列',
-  'lists.empty.toolbar': '按一下 Better Tab Manager 圖示，再按儲存按鈕。',
+  'lists.empty.toolbar': '按一下 Better Tab Manager 圖示，再按「儲存所有分頁」。',
   'lists.empty.rightClickLabel': '右鍵',
   'lists.empty.rightClick': '在任何頁面按右鍵，然後選擇 Better Tab Manager。',
   'lists.empty.keyboardLabel': '鍵盤',
-  'lists.empty.keyboard': '在「設定 → 鍵盤快速鍵」中指定快速鍵。',
+  'lists.empty.keyboard': '為儲存分頁設定你自己的快速鍵。',
+  'lists.empty.setShortcut': '設定快速鍵',
+  'lists.empty.newComputerTitle': '正在使用新電腦？',
+  'lists.empty.newComputer': '把你在其他地方儲存的清單帶過來。',
+  'lists.empty.turnOnSync': '開啟同步',
+  'lists.empty.importBackup': '匯入備份',
   'lists.noMatch': '沒有符合篩選條件的項目。',
 
   // corner status pill + sync status

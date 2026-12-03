@@ -78,7 +78,7 @@
   }
 </script>
 
-<section>
+<section id="sync">
   <h2>{t('sync.heading')}</h2>
 
   <div class="card">

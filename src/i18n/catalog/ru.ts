@@ -9,14 +9,23 @@ export const ru: Catalog = {
   'nav.settings': 'Настройки',
 
   // list page — empty state
-  'lists.empty.title': 'Пока нет сохранённых вкладок',
-  'lists.empty.lead': 'Сверните открытые вкладки в аккуратный список. Три способа сохранить первый:',
+  'lists.empty.title': 'Здесь будут ваши сохранённые вкладки',
+  'lists.empty.lead': 'Сохраните вкладки окна, и они станут списком на этой странице. Вкладки закроются, а весь список или любую вкладку можно открыть снова, когда понадобится.',
+  'lists.empty.storeNow': 'Сохранить вкладки этого окна',
+  'lists.empty.storeNowNote': 'Всё, кроме этой страницы.',
+  'lists.empty.nothingToStore': 'В этом окне нет других вкладок для сохранения.',
+  'lists.empty.waysHeading': 'Или сохраняйте откуда угодно',
   'lists.empty.toolbarLabel': 'Панель',
-  'lists.empty.toolbar': 'Нажмите значок Better Tab Manager, затем кнопку сохранения.',
+  'lists.empty.toolbar': 'Нажмите значок Better Tab Manager, затем «Сохранить все вкладки».',
   'lists.empty.rightClickLabel': 'Правый клик',
   'lists.empty.rightClick': 'Нажмите правой кнопкой на любой странице и выберите Better Tab Manager.',
   'lists.empty.keyboardLabel': 'Клавиатура',
-  'lists.empty.keyboard': 'Назначьте сочетание в Настройках → Сочетания клавиш.',
+  'lists.empty.keyboard': 'Выберите своё сочетание клавиш для сохранения вкладок.',
+  'lists.empty.setShortcut': 'Назначить сочетание',
+  'lists.empty.newComputerTitle': 'Новый компьютер?',
+  'lists.empty.newComputer': 'Перенесите списки, сохранённые на другом устройстве.',
+  'lists.empty.turnOnSync': 'Включить синхронизацию',
+  'lists.empty.importBackup': 'Импортировать резервную копию',
   'lists.noMatch': 'Ничего не найдено по фильтру.',
 
   // corner status pill + sync status

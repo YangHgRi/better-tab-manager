@@ -51,7 +51,7 @@
   }
 </script>
 
-<section>
+<section id="backup">
   <h2>{t('backup.heading')}</h2>
   <div class="card">
     <div class="row">

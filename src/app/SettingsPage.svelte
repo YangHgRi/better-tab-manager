@@ -17,6 +17,13 @@
   ]
 
   const version = chrome.runtime.getManifest().version
+
+  // #/settings/<section-id> deep links (the empty lists page uses #/settings/sync
+  // and #/settings/backup) land on that section instead of the top
+  $effect(() => {
+    const anchor = location.hash.split('/')[2]
+    if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }))
+  })
   const languages = LOCALES.filter(l => registeredLocales().includes(l.code))
 
   const update = <K extends keyof Options>(key: K, value: Options[K]) =>
@@ -332,6 +339,10 @@
 
   section {
     margin-bottom: 26px;
+  }
+
+  :global(section[id]) {
+    scroll-margin-top: 16px;
   }
 
   h2 {

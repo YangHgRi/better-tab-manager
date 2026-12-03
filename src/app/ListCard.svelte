@@ -1,5 +1,6 @@
 <script lang="ts">
   import { flip } from 'svelte/animate'
+  import { cubicOut } from 'svelte/easing'
   import { dndzone, type DndEvent } from 'svelte-dnd-action'
   import { placeTabsInGroup } from '../core/grouping'
   import type { TabItem, TabList } from '../core/types'
@@ -42,6 +43,22 @@
   let draggingTabs = $state(false)
   let tabsEl: HTMLElement | undefined = $state()
 
+  /**
+   * Expand/collapse: the wrapper's height grows or shrinks while the rows stay
+   * pinned to its bottom edge (flex-end, overflow hidden), so they slide up
+   * under the header on collapse and down out from under it on expand. The
+   * header itself never moves or resizes; cards below just reflow.
+   */
+  const tuck = (node: HTMLElement, { duration = 180 }: { duration?: number } = {}) => {
+    const h = node.offsetHeight
+    return {
+      duration,
+      easing: cubicOut,
+      css: (t: number) =>
+        `height: ${t * h}px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; opacity: ${0.2 + 0.8 * t};`,
+    }
+  }
+
   $effect(() => {
     const items = list.tabs.map((tab, i) => ({ id: `${list._id}:${i}:${tab.url}`, tab }))
     if (!draggingTabs) tabItems = items
@@ -52,9 +69,18 @@
   /** Parse the tab index out of a dnd item id (`${listId}:${index}:${url}`). */
   const idIndex = (id: string) => parseInt(id.slice(list._id.length + 1), 10)
 
+  // Only the list the dragged tab is over gets the dashed drop outline. The
+  // library's own dropTargetStyle outlines every tab zone at once, and with the
+  // bridged (44px-taller) zones those outlines overlapped into dotted boxes
+  // running down the whole page.
+  let dropHere = $state(false)
+
   const onConsider = (e: CustomEvent<DndEvent<TabDndItem>>) => {
     const info = e.detail.info
     let items = e.detail.items
+    const trigger = info?.trigger
+    if (trigger === 'dragStarted' || trigger === 'draggedEntered' || trigger === 'draggedOverIndex') dropHere = true
+    else if (trigger === 'draggedLeft' || trigger === 'dragEnteredAnother' || trigger === 'draggedLeftAll') dropHere = false
     // A drag starting on a selected row (with >1 selected) becomes a group move:
     // the *other* selected rows collapse out of the drag now and ride along as a
     // buffer, so the drag stays as smooth as a single item (svelte-dnd-action's
@@ -100,6 +126,7 @@
 
   const onFinalize = (e: CustomEvent<DndEvent<TabDndItem>>) => {
     const items = e.detail.items
+    dropHere = false
     draggingTabs = false
     tabDnd.dragging = false
     stopAutoScroll()
@@ -576,9 +603,12 @@
   {/if}
 
   {#if list.expand}
+    <!-- rows tuck under / slide out from a header that never moves (see tuck) -->
+    <div transition:tuck>
     <div
       class="tabs"
       class:bridged={tabDnd.dragging}
+      class:drop-here={dropHere}
       bind:this={tabsEl}
       use:dndzone={{
         items: tabItems,
@@ -591,7 +621,7 @@
         flipDurationMs: 0,
         dragDisabled: selection.shift,
         transformDraggedElement: addDragBadge,
-        dropTargetStyle: { outline: '2px dashed var(--border)', outlineOffset: '-2px', borderRadius: '8px' },
+        dropTargetStyle: {},
       }}
       onconsider={onConsider}
       onfinalize={onFinalize}
@@ -612,6 +642,7 @@
           />
         </div>
       {/each}
+    </div>
     </div>
   {/if}
 </section>
@@ -876,6 +907,9 @@
   .tabs {
     display: flex;
     flex-direction: column;
+    /* keep full height inside tuck's shrinking flex wrapper so rows slide, not squash */
+    flex-shrink: 0;
+    position: relative;
     padding: 2px 0;
     /* one-row floor so a list whose rows are all dragged out stays droppable */
     min-height: 34px;
@@ -894,6 +928,20 @@
     padding-bottom: 44px;
     margin-top: -44px;
     margin-bottom: -44px;
+  }
+
+  /* drop outline around the visible rows only, never the bridged padding */
+  .tabs.drop-here::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  .tabs.bridged.drop-here::after {
+    inset: 44px 0;
   }
 
   /* count badge on a multi-tab drag (element is created imperatively, so :global) */

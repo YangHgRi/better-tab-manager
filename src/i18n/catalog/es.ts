@@ -9,14 +9,23 @@ export const es: Catalog = {
   'nav.settings': 'Ajustes',
 
   // list page — empty state
-  'lists.empty.title': 'Aún no hay pestañas guardadas',
-  'lists.empty.lead': 'Contrae tus pestañas abiertas en una lista ordenada. Tres formas de guardar la primera:',
+  'lists.empty.title': 'Aquí vivirán tus pestañas guardadas',
+  'lists.empty.lead': 'Guarda las pestañas de una ventana y se convertirán en una lista en esta página. Las pestañas se cierran y puedes volver a abrir la lista completa, o cualquier pestaña, cuando la necesites.',
+  'lists.empty.storeNow': 'Guardar las pestañas de esta ventana',
+  'lists.empty.storeNowNote': 'Todo menos esta página.',
+  'lists.empty.nothingToStore': 'No hay otras pestañas en esta ventana para guardar.',
+  'lists.empty.waysHeading': 'O guarda desde cualquier lugar',
   'lists.empty.toolbarLabel': 'Barra de herramientas',
-  'lists.empty.toolbar': 'Haz clic en el icono de Better Tab Manager y luego en un botón Guardar.',
+  'lists.empty.toolbar': 'Haz clic en el icono de Better Tab Manager y luego en Guardar todas las pestañas.',
   'lists.empty.rightClickLabel': 'Clic derecho',
   'lists.empty.rightClick': 'Haz clic derecho en cualquier página y elige Better Tab Manager.',
   'lists.empty.keyboardLabel': 'Teclado',
-  'lists.empty.keyboard': 'Asigna un atajo en Ajustes → Atajos de teclado.',
+  'lists.empty.keyboard': 'Elige tu propio atajo para guardar pestañas.',
+  'lists.empty.setShortcut': 'Configurar un atajo',
+  'lists.empty.newComputerTitle': '¿Usas un ordenador nuevo?',
+  'lists.empty.newComputer': 'Trae las listas que guardaste en otro lugar.',
+  'lists.empty.turnOnSync': 'Activar la sincronización',
+  'lists.empty.importBackup': 'Importar una copia de seguridad',
   'lists.noMatch': 'Nada coincide con tu filtro.',
 
   // corner status pill + sync status

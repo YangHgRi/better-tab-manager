@@ -19,14 +19,23 @@ export const en: Catalog = {
   'nav.settings': 'Settings',
 
   // list page — empty state
-  'lists.empty.title': 'No stored tabs yet',
-  'lists.empty.lead': 'Collapse your open tabs into a tidy list. Three ways to store your first:',
+  'lists.empty.title': 'Your stored tabs will live here',
+  'lists.empty.lead': 'Store a window’s tabs and they become a list on this page. The tabs close, and you can reopen the whole list, or any single tab, whenever you need it.',
+  'lists.empty.storeNow': 'Store this window’s tabs',
+  'lists.empty.storeNowNote': 'Everything except this page.',
+  'lists.empty.nothingToStore': 'There are no other tabs in this window to store.',
+  'lists.empty.waysHeading': 'Or store from anywhere',
   'lists.empty.toolbarLabel': 'Toolbar',
-  'lists.empty.toolbar': 'Click the Better Tab Manager icon, then a Store button.',
+  'lists.empty.toolbar': 'Click the Better Tab Manager icon, then Store all tabs.',
   'lists.empty.rightClickLabel': 'Right-click',
-  'lists.empty.rightClick': 'Right-click any page, then choose Better Tab Manager.',
+  'lists.empty.rightClick': 'Right-click any page and choose Better Tab Manager.',
   'lists.empty.keyboardLabel': 'Keyboard',
-  'lists.empty.keyboard': 'Assign a shortcut in Settings → Keyboard shortcuts.',
+  'lists.empty.keyboard': 'Pick your own shortcut for storing tabs.',
+  'lists.empty.setShortcut': 'Set a shortcut',
+  'lists.empty.newComputerTitle': 'Using a new computer?',
+  'lists.empty.newComputer': 'Bring the lists you stored somewhere else.',
+  'lists.empty.turnOnSync': 'Turn on sync',
+  'lists.empty.importBackup': 'Import a backup',
   'lists.noMatch': 'Nothing matches your filter.',
 
   // corner status pill + sync status

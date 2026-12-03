@@ -4,6 +4,8 @@ export type StoreWhich = 'selected' | 'all' | 'all-windows' | 'left' | 'right' |
 
 export type Message =
   | { type: 'store-tabs'; which: StoreWhich; listId?: string }
+  /** store every tab in the sender's own window except the extension's pages (the empty lists page's button) */
+  | { type: 'store-window' }
   | { type: 'list-add'; list: Partial<TabList>; index?: number }
   | { type: 'list-update'; id: string; patch: Partial<TabList> }
   | { type: 'list-remove'; id: string }

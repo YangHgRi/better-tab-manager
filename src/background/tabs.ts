@@ -79,12 +79,13 @@ const toTabItem = (tab: chrome.tabs.Tab, groups?: Map<number, TabGroupInfo>): Ta
     group: tab.groupId != null && tab.groupId >= 0 ? groups?.get(tab.groupId) : undefined,
   })
 
-export const storeTabs = async (tabs: chrome.tabs.Tab[], listId?: string) => {
+/** Stores the given tabs and closes them; resolves to how many were stored. */
+export const storeTabs = async (tabs: chrome.tabs.Tab[], listId?: string): Promise<number> => {
   const opts = await getOptions()
   let storable = tabs.filter(t => t.url && !t.url.startsWith(chrome.runtime.getURL('')))
   if (opts.ignorePinned) storable = storable.filter(t => !t.pinned)
   if (opts.excludeIllegalURL) storable = storable.filter(t => isStorableUrl(t.url!))
-  if (storable.length === 0) return
+  if (storable.length === 0) return 0
   const groups = await getGroupInfoMap(storable)
   const items = storable.map(t => toTabItem(t, groups))
   if (listId == null) {
@@ -98,6 +99,7 @@ export const storeTabs = async (tabs: chrome.tabs.Tab[], listId?: string) => {
     await appendTabsToList(listId, items)
   }
   await chrome.tabs.remove(storable.map(t => t.id!))
+  return storable.length
 }
 
 /**

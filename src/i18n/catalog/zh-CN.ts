@@ -9,14 +9,23 @@ export const zhCN: Catalog = {
   'nav.settings': '设置',
 
   // list page — empty state
-  'lists.empty.title': '还没有存储的标签页',
-  'lists.empty.lead': '把打开的标签页收拢成一个整洁的列表。存储第一个列表有三种方式：',
+  'lists.empty.title': '存储的标签页会显示在这里',
+  'lists.empty.lead': '存储一个窗口的标签页，它们会在此页面上变成一个列表。标签页会关闭，你可以随时重新打开整个列表或其中任意一个标签页。',
+  'lists.empty.storeNow': '存储此窗口的标签页',
+  'lists.empty.storeNowNote': '除此页面外的全部标签页。',
+  'lists.empty.nothingToStore': '此窗口中没有其他可存储的标签页。',
+  'lists.empty.waysHeading': '或随时随地存储',
   'lists.empty.toolbarLabel': '工具栏',
-  'lists.empty.toolbar': '点击 Better Tab Manager 图标，然后点击存储按钮。',
+  'lists.empty.toolbar': '点击 Better Tab Manager 图标，然后点击“存储所有标签页”。',
   'lists.empty.rightClickLabel': '右键',
   'lists.empty.rightClick': '在任意页面右键，然后选择 Better Tab Manager。',
   'lists.empty.keyboardLabel': '键盘',
-  'lists.empty.keyboard': '在“设置 → 键盘快捷键”中设置快捷键。',
+  'lists.empty.keyboard': '为存储标签页设置你自己的快捷键。',
+  'lists.empty.setShortcut': '设置快捷键',
+  'lists.empty.newComputerTitle': '在使用新电脑？',
+  'lists.empty.newComputer': '把你在其他地方存储的列表带过来。',
+  'lists.empty.turnOnSync': '开启同步',
+  'lists.empty.importBackup': '导入备份',
   'lists.noMatch': '没有符合筛选条件的内容。',
 
   // corner status pill + sync status

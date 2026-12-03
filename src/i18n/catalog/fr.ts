@@ -9,14 +9,23 @@ export const fr: Catalog = {
   'nav.settings': 'Paramètres',
 
   // list page — empty state
-  'lists.empty.title': 'Aucun onglet enregistré',
-  'lists.empty.lead': 'Regroupez vos onglets ouverts dans une liste bien rangée. Trois façons d’enregistrer les premiers :',
+  'lists.empty.title': 'Vos onglets enregistrés apparaîtront ici',
+  'lists.empty.lead': 'Enregistrez les onglets d’une fenêtre et ils deviennent une liste sur cette page. Les onglets se ferment, et vous pouvez rouvrir toute la liste, ou un seul onglet, quand vous en avez besoin.',
+  'lists.empty.storeNow': 'Enregistrer les onglets de cette fenêtre',
+  'lists.empty.storeNowNote': 'Tout sauf cette page.',
+  'lists.empty.nothingToStore': 'Il n’y a pas d’autres onglets à enregistrer dans cette fenêtre.',
+  'lists.empty.waysHeading': 'Ou enregistrez depuis n’importe où',
   'lists.empty.toolbarLabel': 'Barre d’outils',
-  'lists.empty.toolbar': 'Cliquez sur l’icône Better Tab Manager, puis sur un bouton Enregistrer.',
+  'lists.empty.toolbar': 'Cliquez sur l’icône Better Tab Manager, puis sur Enregistrer tous les onglets.',
   'lists.empty.rightClickLabel': 'Clic droit',
-  'lists.empty.rightClick': 'Faites un clic droit sur une page, puis choisissez Better Tab Manager.',
+  'lists.empty.rightClick': 'Faites un clic droit sur une page et choisissez Better Tab Manager.',
   'lists.empty.keyboardLabel': 'Clavier',
-  'lists.empty.keyboard': 'Attribuez un raccourci dans Paramètres → Raccourcis clavier.',
+  'lists.empty.keyboard': 'Choisissez votre propre raccourci pour enregistrer les onglets.',
+  'lists.empty.setShortcut': 'Définir un raccourci',
+  'lists.empty.newComputerTitle': 'Vous utilisez un nouvel ordinateur ?',
+  'lists.empty.newComputer': 'Récupérez les listes enregistrées ailleurs.',
+  'lists.empty.turnOnSync': 'Activer la synchronisation',
+  'lists.empty.importBackup': 'Importer une sauvegarde',
   'lists.noMatch': 'Aucun résultat pour votre filtre.',
 
   // corner status pill + sync status
