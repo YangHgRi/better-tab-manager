@@ -22,7 +22,6 @@ export interface Face {
 
 export interface Preset {
   id: string
-  label: string
   /** Tiling presets repeat at this pixel size; the rest are scaled to cover. */
   tile?: number
   light: Face
@@ -170,16 +169,16 @@ const graphite = (f: Face, dark: boolean) => {
  * OKLCH hues, where ~250 is steel blue and ~200 would already be teal.
  */
 export const PRESETS: Preset[] = [
-  { id: 'mesh-indigo', label: 'Indigo mesh', light: { hue: 266, chroma: 1 }, dark: { hue: 266, chroma: 0.85 }, svg: mesh },
-  { id: 'glow-teal', label: 'Teal glow', light: { hue: 195, chroma: 1 }, dark: { hue: 198, chroma: 0.72 }, svg: glow },
-  { id: 'waves-rose', label: 'Rose waves', light: { hue: 352, chroma: 1 }, dark: { hue: 348, chroma: 0.7 }, svg: waves },
-  { id: 'mesh-amber', label: 'Amber mesh', light: { hue: 72, chroma: 1 }, dark: { hue: 62, chroma: 0.85 }, svg: mesh },
-  { id: 'graphite-steel', label: 'Graphite', light: { hue: 258, chroma: 1 }, dark: { hue: 258, chroma: 0.6 }, svg: graphite },
-  { id: 'strata-slate', label: 'Strata', light: { hue: 250, chroma: 1 }, dark: { hue: 250, chroma: 0.6 }, svg: strata },
-  { id: 'topo-steel', label: 'Topography', light: { hue: 245, chroma: 1 }, dark: { hue: 245, chroma: 0.6 }, svg: topography },
-  { id: 'carbon-graphite', label: 'Carbon', tile: 8, light: { hue: 252, chroma: 1 }, dark: { hue: 252, chroma: 0.6 }, svg: carbon },
-  { id: 'dots-slate', label: 'Dot grid', tile: 22, light: { hue: 258, chroma: 1 }, dark: { hue: 258, chroma: 0.6 }, svg: dots },
-  { id: 'grid-blue', label: 'Blueprint', tile: 32, light: { hue: 232, chroma: 1 }, dark: { hue: 232, chroma: 0.55 }, svg: blueprint },
+  { id: 'mesh-indigo', light: { hue: 266, chroma: 1 }, dark: { hue: 266, chroma: 0.85 }, svg: mesh },
+  { id: 'glow-teal', light: { hue: 195, chroma: 1 }, dark: { hue: 198, chroma: 0.72 }, svg: glow },
+  { id: 'waves-rose', light: { hue: 352, chroma: 1 }, dark: { hue: 348, chroma: 0.7 }, svg: waves },
+  { id: 'mesh-amber', light: { hue: 72, chroma: 1 }, dark: { hue: 62, chroma: 0.85 }, svg: mesh },
+  { id: 'graphite-steel', light: { hue: 258, chroma: 1 }, dark: { hue: 258, chroma: 0.6 }, svg: graphite },
+  { id: 'strata-slate', light: { hue: 250, chroma: 1 }, dark: { hue: 250, chroma: 0.6 }, svg: strata },
+  { id: 'topo-steel', light: { hue: 245, chroma: 1 }, dark: { hue: 245, chroma: 0.6 }, svg: topography },
+  { id: 'carbon-graphite', tile: 8, light: { hue: 252, chroma: 1 }, dark: { hue: 252, chroma: 0.6 }, svg: carbon },
+  { id: 'dots-slate', tile: 22, light: { hue: 258, chroma: 1 }, dark: { hue: 258, chroma: 0.6 }, svg: dots },
+  { id: 'grid-blue', tile: 32, light: { hue: 232, chroma: 1 }, dark: { hue: 232, chroma: 0.55 }, svg: blueprint },
 ]
 
 export const presetById = (id: string) => PRESETS.find(p => p.id === id)

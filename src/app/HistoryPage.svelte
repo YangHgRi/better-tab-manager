@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { TabItem, TabList, TrashEntry, TrashTabEntry } from '../core/types'
   import Icon from '../ui/Icon.svelte'
+  import { errorText } from '../i18n/errors.svelte'
   import { t } from '../i18n/i18n.svelte'
   import { app } from '../ui/state.svelte'
   import { timeAgo } from '../ui/time'
@@ -46,7 +47,7 @@
 
   const openTab = async (url: string) => {
     if (isFileUrl(url) && !(await canOpenFileUrls())) return showFileAccessToast(1)
-    chrome.tabs.create({ url, active: app.opts.focusOpenedTab }).catch(e => toast(e instanceof Error ? e.message : String(e), 'error'))
+    chrome.tabs.create({ url, active: app.opts.focusOpenedTab }).catch(e => toast(errorText(e), 'error'))
   }
 
   const recover = async (id: string) => {

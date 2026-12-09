@@ -1,3 +1,4 @@
+import { LocalizedError } from '../core/errors'
 import { createNewTabList, normalizeList } from '../core/lists'
 import {
   addToTabTrash,
@@ -66,7 +67,7 @@ export const addList = async (partial: Partial<TabList>, index?: number) => {
 export const restoreFromTrash = async (listId: string) => {
   const trash = await getTrash()
   const entry = trash.find(t => t.list._id === listId)
-  if (!entry) throw new Error('That list is no longer in history')
+  if (!entry) throw new LocalizedError('error.historyListMissing')
   await setTrash(trash.filter(t => t.list._id !== listId))
   return addList({ ...entry.list, updatedAt: Date.now() })
 }
@@ -150,7 +151,7 @@ export const putAllTrash = (trash: TrashEntry[], tabTrash: TrashTabEntry[]) =>
 export const restoreTabFromTrash = async (entryId: string) => {
   const trash = await getTabTrash()
   const entry = trash.find(t => t.id === entryId)
-  if (!entry) throw new Error('That tab is no longer in history')
+  if (!entry) throw new LocalizedError('error.historyTabMissing')
   await setTabTrash(trash.filter(t => t.id !== entryId))
   await mutateLists(lists => {
     const list = lists.find(l => l._id === entry.listId)

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errorText } from '../i18n/errors.svelte'
   import { t } from '../i18n/i18n.svelte'
   import { setSyncConfig } from '../core/storage'
   import Icon from '../ui/Icon.svelte'
@@ -165,7 +166,7 @@
           <div class="label">{t('sync.statusLabel')}</div>
           <div class="desc">
             {#if app.syncState.error}
-              <span class="error">{app.syncState.error}</span>
+              <span class="error">{errorText(app.syncState.error)}</span>
             {:else if app.syncState.lastPushAt}
               {t('sync.lastSynced', { ago: timeAgo(app.syncState.lastPushAt), time: fullTime(app.syncState.lastPushAt) })}
             {:else}

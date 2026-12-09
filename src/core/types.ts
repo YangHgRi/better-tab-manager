@@ -1,3 +1,5 @@
+import type { ErrorPayload } from './errors'
+
 export interface TabGroupInfo {
   title: string
   /** Chrome tab-group color name ('blue', 'red', ...). */
@@ -72,5 +74,5 @@ export interface SyncConfig {
 export interface SyncState {
   lastPushAt: number | null
   lastPullAt: number | null
-  error: string | null
+  error: ErrorPayload | null
 }
