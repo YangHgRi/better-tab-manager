@@ -37,10 +37,10 @@
 
   // Once the page is scrolled, a top mask fades content out under the bar instead
   // of a hard cut. Off at the very top so the first heading stays crisp.
-  let scrolled = $state(false)
+  let scrollTop = $state(0)
   $effect(() => {
     route // reset when the route changes (fresh page starts at the top)
-    scrolled = false
+    scrollTop = 0
   })
 
   const totalTabs = $derived(app.lists.reduce((sum, list) => sum + list.tabs.length, 0))
@@ -54,8 +54,8 @@
 </script>
 
 <div class="shell" class:comfortable={app.opts.density === 'comfortable'}>
-  <Header {route} />
-  <main class:scrolled onscroll={e => (scrolled = e.currentTarget.scrollTop > 6)}>
+  <main class:scrolled={scrollTop > 6} style={`--scroll-top: ${scrollTop}px`} onscroll={e => (scrollTop = e.currentTarget.scrollTop)}>
+    <Header {route} />
     {#key route}
       <div class="route" in:fly={{ y: 8, duration: 170, easing: cubicOut }}>
         {#if route === 'settings'}
@@ -100,10 +100,10 @@
     overflow-y: auto;
   }
 
-  /* content dissolves under the top bar once scrolled, rather than a hard edge */
-  main.scrolled {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 34px);
+  /* Keep the fade below the sticky bar without masking the full-height scrollbar. */
+  main.scrolled .route {
+    -webkit-mask-image: linear-gradient(to bottom, transparent var(--scroll-top), #000 calc(var(--scroll-top) + 34px));
+    mask-image: linear-gradient(to bottom, transparent var(--scroll-top), #000 calc(var(--scroll-top) + 34px));
   }
 
   .corner-status {

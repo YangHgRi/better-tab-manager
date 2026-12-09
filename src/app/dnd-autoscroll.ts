@@ -2,8 +2,8 @@
  * Edge auto-scroll for drag-and-drop. svelte-dnd-action moves items with
  * pointer tracking (not native HTML5 dnd), so the browser never scrolls the
  * list's scroll container on its own. While a drag is active, holding the
- * pointer near the top/bottom edge of <main> scrolls it, faster the closer
- * to the edge.
+ * pointer near the visible content's top/bottom edge scrolls <main>, faster
+ * the closer to the edge.
  */
 
 const EDGE = 90
@@ -21,8 +21,9 @@ const step = () => {
   const scroller = document.querySelector('main')
   if (scroller && !Number.isNaN(pointerY)) {
     const rect = scroller.getBoundingClientRect()
-    if (pointerY < rect.top + EDGE) {
-      const intensity = Math.min(1, (rect.top + EDGE - pointerY) / EDGE)
+    const top = scroller.querySelector('header')?.getBoundingClientRect().bottom ?? rect.top
+    if (pointerY < top + EDGE) {
+      const intensity = Math.min(1, (top + EDGE - pointerY) / EDGE)
       scroller.scrollTop -= MAX_SPEED * intensity
     } else if (pointerY > rect.bottom - EDGE) {
       const intensity = Math.min(1, (pointerY - (rect.bottom - EDGE)) / EDGE)
