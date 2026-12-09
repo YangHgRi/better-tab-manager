@@ -181,6 +181,8 @@ export const fr: Catalog = {
   'settings.appearance.tabDisplay.title': 'Titre seul',
   'settings.appearance.tabDisplay.url': 'URL seule',
   'settings.appearance.hideFavicon.label': 'Masquer les favicons',
+  'settings.appearance.pinListPage.label': 'Épingler la page des listes',
+  'settings.appearance.pinListPage.desc': 'Les nouvelles pages des listes sont épinglées dans la barre d’onglets. Les pages déjà ouvertes restent inchangées.',
   'settings.appearance.listActions.label': 'Boutons d’action des listes',
   'settings.appearance.listActions.desc': 'Ouvrir, épingler et supprimer sur chaque liste. Au survol, les cartes restent nettes ; toujours affichés convient au tactile.',
   'settings.appearance.tabRemove.label': 'Bouton de suppression d’onglet',

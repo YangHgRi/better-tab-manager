@@ -191,6 +191,8 @@ export const en: Catalog = {
   'settings.appearance.tabDisplay.title': 'Title only',
   'settings.appearance.tabDisplay.url': 'URL only',
   'settings.appearance.hideFavicon.label': 'Hide favicons',
+  'settings.appearance.pinListPage.label': 'Pin the list page',
+  'settings.appearance.pinListPage.desc': 'Newly opened list pages are pinned to the tab strip. Already open pages are unaffected.',
   'settings.appearance.listActions.label': 'List action buttons',
   'settings.appearance.listActions.desc': 'Open, pin and delete on each list. On hover keeps cards clean; always suits touch.',
   'settings.appearance.tabRemove.label': 'Remove-tab button',

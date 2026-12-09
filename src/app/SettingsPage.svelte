@@ -119,6 +119,18 @@
           onchange={e => update('hideFavicon', e.currentTarget.checked)}
         />
       </label>
+      <label class="row">
+        <div class="text">
+          <div class="label">{t('settings.appearance.pinListPage.label')}</div>
+          <div class="desc">{t('settings.appearance.pinListPage.desc')}</div>
+        </div>
+        <input
+          type="checkbox"
+          class="switch"
+          checked={app.opts.pinListPage}
+          onchange={e => update('pinListPage', e.currentTarget.checked)}
+        />
+      </label>
       <div class="row">
         <div class="text">
           <div class="label">{t('settings.appearance.listActions.label')}</div>

@@ -181,6 +181,8 @@ export const ru: Catalog = {
   'settings.appearance.tabDisplay.title': 'Только название',
   'settings.appearance.tabDisplay.url': 'Только URL',
   'settings.appearance.hideFavicon.label': 'Скрыть значки сайтов',
+  'settings.appearance.pinListPage.label': 'Закреплять страницу списков',
+  'settings.appearance.pinListPage.desc': 'Новые страницы списков закрепляются на панели вкладок. Уже открытые страницы не изменяются.',
   'settings.appearance.listActions.label': 'Кнопки действий списка',
   'settings.appearance.listActions.desc': 'Открыть, закрепить и удалить на каждом списке. При наведении карточки чище; постоянный показ удобнее для сенсора.',
   'settings.appearance.tabRemove.label': 'Кнопка удаления вкладки',

@@ -181,6 +181,8 @@ export const es: Catalog = {
   'settings.appearance.tabDisplay.title': 'Solo título',
   'settings.appearance.tabDisplay.url': 'Solo URL',
   'settings.appearance.hideFavicon.label': 'Ocultar favicons',
+  'settings.appearance.pinListPage.label': 'Fijar la página de listas',
+  'settings.appearance.pinListPage.desc': 'Las páginas de listas nuevas se fijan en la barra de pestañas. Las que ya están abiertas no cambian.',
   'settings.appearance.listActions.label': 'Botones de acción de la lista',
   'settings.appearance.listActions.desc': 'Abrir, fijar y eliminar en cada lista. Al pasar el ratón mantiene las tarjetas limpias; siempre visible es mejor para pantallas táctiles.',
   'settings.appearance.tabRemove.label': 'Botón para quitar pestaña',

@@ -17,6 +17,8 @@ export interface Options {
   focusOpenedTab: boolean
   itemDisplay: 'title-and-url' | 'title' | 'url'
   hideFavicon: boolean
+  /** Pin newly opened list-page tabs; leave existing tabs unchanged. */
+  pinListPage: boolean
   /** Whether a list card's action buttons show always or only on hover (hover is invisible on touch). */
   listActions: 'hover' | 'always'
   /** Whether a stored tab's remove (×) button shows always or only on row hover. */
@@ -55,6 +57,7 @@ export const DEFAULT_OPTIONS: Options = {
   focusOpenedTab: true,
   itemDisplay: 'title-and-url',
   hideFavicon: false,
+  pinListPage: false,
   listActions: 'hover',
   tabRemove: 'hover',
   ignorePinned: false,

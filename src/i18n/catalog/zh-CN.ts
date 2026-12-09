@@ -181,6 +181,8 @@ export const zhCN: Catalog = {
   'settings.appearance.tabDisplay.title': '仅标题',
   'settings.appearance.tabDisplay.url': '仅 URL',
   'settings.appearance.hideFavicon.label': '隐藏网站图标',
+  'settings.appearance.pinListPage.label': '固定列表页面',
+  'settings.appearance.pinListPage.desc': '新打开的列表页面会固定到标签栏，已打开的页面不受影响。',
   'settings.appearance.listActions.label': '列表操作按钮',
   'settings.appearance.listActions.desc': '每个列表上的打开、固定和删除。悬停时显示可让卡片更整洁；始终显示更适合触屏。',
   'settings.appearance.tabRemove.label': '移除标签页按钮',

@@ -181,6 +181,8 @@ export const zhTW: Catalog = {
   'settings.appearance.tabDisplay.title': '僅標題',
   'settings.appearance.tabDisplay.url': '僅 URL',
   'settings.appearance.hideFavicon.label': '隱藏網站圖示',
+  'settings.appearance.pinListPage.label': '釘選清單頁面',
+  'settings.appearance.pinListPage.desc': '新開啟的清單頁面會釘選至分頁列，已開啟的頁面不受影響。',
   'settings.appearance.listActions.label': '清單操作按鈕',
   'settings.appearance.listActions.desc': '每份清單上的開啟、釘選與刪除。滑鼠移過時顯示可讓卡片保持整潔；一律顯示則適合觸控。',
   'settings.appearance.tabRemove.label': '移除分頁按鈕',
