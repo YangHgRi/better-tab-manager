@@ -154,6 +154,17 @@ export const es: Catalog = {
   'settings.language.label': 'Idioma',
   'settings.language.auto': 'Auto (navegador)',
 
+  // settings — data maintenance
+  'maintenance.heading': 'Mantenimiento de datos',
+  'maintenance.favicons': 'Completar iconos de sitios web',
+  'maintenance.desc': 'Obtén iconos para las pestañas guardadas. Los iconos existentes no cambian.',
+  'maintenance.missing': { one: '{n} pestaña sin icono', other: '{n} pestañas sin icono' },
+  'maintenance.existing': { one: '{n} pestaña con icono', other: '{n} pestañas con icono' },
+  'maintenance.complete': 'Completar iconos',
+  'maintenance.progress': 'Completando {done} / {total}',
+  'maintenance.completed': { one: 'Icono añadido a {n} pestaña', other: 'Iconos añadidos a {n} pestañas' },
+  'maintenance.remaining': { one: '{n} pestaña sigue sin icono', other: '{n} pestañas siguen sin icono' },
+
   // settings — keyboard shortcuts
   'shortcuts.title': 'Atajos de teclado',
   'shortcuts.intro': 'Guarda o abre tus pestañas sin tocar el ratón — tu navegador gestiona las teclas.',

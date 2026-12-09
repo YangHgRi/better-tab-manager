@@ -154,6 +154,17 @@ export const zhTW: Catalog = {
   'settings.language.label': '語言',
   'settings.language.auto': '自動（依瀏覽器）',
 
+  // settings — data maintenance
+  'maintenance.heading': '資料維護',
+  'maintenance.favicons': '補齊網站圖示',
+  'maintenance.desc': '為已儲存的分頁取得網站圖示，已有圖示保持不變。',
+  'maintenance.missing': { other: '{n} 個分頁缺少網站圖示' },
+  'maintenance.existing': { other: '{n} 個分頁已有網站圖示' },
+  'maintenance.complete': '補齊圖示',
+  'maintenance.progress': '正在補齊 {done} / {total}',
+  'maintenance.completed': { other: '已為 {n} 個分頁補齊圖示' },
+  'maintenance.remaining': { other: '仍有 {n} 個分頁缺少圖示' },
+
   // settings — keyboard shortcuts
   'shortcuts.title': '鍵盤快速鍵',
   'shortcuts.intro': '不用動滑鼠就能儲存或開啟分頁——按鍵由你的瀏覽器管理。',

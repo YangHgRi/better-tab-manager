@@ -29,6 +29,7 @@ Use **`enhanced`** for this version; `master` tracks upstream.
 - **List-page improvements** — highlight matching list names, tab titles, and URLs
   while keeping the whole matching list visible; click the header logo to return
   home and scroll to the top; optionally pin newly opened list pages.
+- **Website icons** — fill missing icons for saved tabs.
 
 ## Core features
 

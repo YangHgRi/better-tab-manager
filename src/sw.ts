@@ -5,6 +5,7 @@ import {
   clearAllTrash,
   deleteTabTrashEntry,
   deleteTrashEntry,
+  fillMissingFavicons,
   putAllTrash,
   putTabTrashEntry,
   putTrashEntry,
@@ -168,6 +169,8 @@ const handleMessage = async (message: Message, sender: chrome.runtime.MessageSen
       return setListsOrder(message.ids)
     case 'lists-replace':
       return replaceLists(message.lists)
+    case 'favicons-fill':
+      return fillMissingFavicons(message.icons)
     case 'restore-list': {
       const lists = await getLists()
       const list = lists.find(l => l._id === message.id)

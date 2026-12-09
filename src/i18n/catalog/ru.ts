@@ -154,6 +154,17 @@ export const ru: Catalog = {
   'settings.language.label': 'Язык',
   'settings.language.auto': 'Авто (как в браузере)',
 
+  // settings — data maintenance
+  'maintenance.heading': 'Обслуживание данных',
+  'maintenance.favicons': 'Добавить значки сайтов',
+  'maintenance.desc': 'Загрузить значки для сохранённых вкладок. Существующие значки не изменятся.',
+  'maintenance.missing': { one: '{n} вкладка без значка', few: '{n} вкладки без значка', many: '{n} вкладок без значка', other: '{n} вкладки без значка' },
+  'maintenance.existing': { one: '{n} вкладка со значком', few: '{n} вкладки со значками', many: '{n} вкладок со значками', other: '{n} вкладки со значками' },
+  'maintenance.complete': 'Добавить значки',
+  'maintenance.progress': 'Загрузка {done} / {total}',
+  'maintenance.completed': { one: 'Значок добавлен для {n} вкладки', few: 'Значки добавлены для {n} вкладок', many: 'Значки добавлены для {n} вкладок', other: 'Значки добавлены для {n} вкладки' },
+  'maintenance.remaining': { one: '{n} вкладка всё ещё без значка', few: '{n} вкладки всё ещё без значков', many: '{n} вкладок всё ещё без значков', other: '{n} вкладки всё ещё без значков' },
+
   // settings — keyboard shortcuts
   'shortcuts.title': 'Сочетания клавиш',
   'shortcuts.intro': 'Сохраняйте и открывайте вкладки без мыши — клавишами управляет ваш браузер.',

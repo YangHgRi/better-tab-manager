@@ -24,6 +24,7 @@ export type Message =
   | { type: 'list-remove'; id: string }
   | { type: 'lists-set-order'; ids: string[] }
   | { type: 'lists-replace'; lists: TabList[] }
+  | { type: 'favicons-fill'; icons: [string, string][] }
   | { type: 'restore-list'; id: string; newWindow?: boolean; remove?: boolean }
   | { type: 'trash-restore'; id: string; deletedAt: number; index?: number }
   | { type: 'tab-remove'; listId: string; index: number; url: string }

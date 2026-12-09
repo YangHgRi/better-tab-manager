@@ -154,6 +154,17 @@ export const fr: Catalog = {
   'settings.language.label': 'Langue',
   'settings.language.auto': 'Auto (navigateur)',
 
+  // settings — data maintenance
+  'maintenance.heading': 'Maintenance des données',
+  'maintenance.favicons': 'Compléter les icônes des sites',
+  'maintenance.desc': 'Récupérez les icônes des onglets enregistrés. Les icônes existantes restent inchangées.',
+  'maintenance.missing': { one: '{n} onglet sans icône', other: '{n} onglets sans icône' },
+  'maintenance.existing': { one: '{n} onglet avec une icône', other: '{n} onglets avec une icône' },
+  'maintenance.complete': 'Compléter les icônes',
+  'maintenance.progress': 'Récupération {done} / {total}',
+  'maintenance.completed': { one: 'Icône ajoutée à {n} onglet', other: 'Icônes ajoutées à {n} onglets' },
+  'maintenance.remaining': { one: '{n} onglet reste sans icône', other: '{n} onglets restent sans icône' },
+
   // settings — keyboard shortcuts
   'shortcuts.title': 'Raccourcis clavier',
   'shortcuts.intro': 'Enregistrez ou ouvrez vos onglets sans toucher la souris — votre navigateur gère les touches.',

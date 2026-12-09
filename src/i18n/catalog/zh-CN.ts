@@ -154,6 +154,17 @@ export const zhCN: Catalog = {
   'settings.language.label': '语言',
   'settings.language.auto': '自动（跟随浏览器）',
 
+  // settings — data maintenance
+  'maintenance.heading': '数据维护',
+  'maintenance.favicons': '补全网站图标',
+  'maintenance.desc': '为已保存的标签页获取网站图标，已有图标保持不变。',
+  'maintenance.missing': { other: '{n} 个标签页缺少网站图标' },
+  'maintenance.existing': { other: '{n} 个标签页已有网站图标' },
+  'maintenance.complete': '补全图标',
+  'maintenance.progress': '正在补全 {done} / {total}',
+  'maintenance.completed': { other: '已为 {n} 个标签页补全图标' },
+  'maintenance.remaining': { other: '仍有 {n} 个标签页缺少图标' },
+
   // settings — keyboard shortcuts
   'shortcuts.title': '键盘快捷键',
   'shortcuts.intro': '无需动鼠标即可存储或打开标签页——快捷键由你的浏览器管理。',

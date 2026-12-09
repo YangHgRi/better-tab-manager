@@ -164,6 +164,17 @@ export const en: Catalog = {
   'settings.language.label': 'Language',
   'settings.language.auto': 'Auto (match browser)',
 
+  // settings — data maintenance
+  'maintenance.heading': 'Data maintenance',
+  'maintenance.favicons': 'Fill missing website icons',
+  'maintenance.desc': 'Get website icons for saved tabs. Existing icons are left unchanged.',
+  'maintenance.missing': { one: '{n} tab without a website icon', other: '{n} tabs without website icons' },
+  'maintenance.existing': { one: '{n} tab with a website icon', other: '{n} tabs with website icons' },
+  'maintenance.complete': 'Fill missing icons',
+  'maintenance.progress': 'Filling {done} / {total}',
+  'maintenance.completed': { one: 'Added an icon to {n} tab', other: 'Added icons to {n} tabs' },
+  'maintenance.remaining': { one: '{n} tab still without an icon', other: '{n} tabs still without icons' },
+
   // settings — keyboard shortcuts
   'shortcuts.title': 'Keyboard shortcuts',
   'shortcuts.intro': 'Store or open your tabs without touching the mouse — your browser manages the keys.',

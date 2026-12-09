@@ -1,4 +1,5 @@
 import { LocalizedError } from '../core/errors'
+import { websiteOrigin } from '../core/favicons'
 import { createNewTabList, normalizeList, normalizeTab } from '../core/lists'
 import {
   addToTabTrash,
@@ -42,6 +43,32 @@ export const mutateLists = (fn: (lists: TabList[]) => TabList[] | void, sync = t
     await setLists(result)
     await addTombstones([...before].filter(id => !presentIds.has(id)))
     if (sync) scheduleSync()
+  })
+
+export const fillMissingFavicons = (icons: [string, string][]): Promise<number> =>
+  enqueue(async () => {
+    const byOrigin = new Map(icons)
+    const lists = await getLists()
+    let filled = 0
+    for (const list of lists) {
+      let changed = false
+      for (const tab of list.tabs) {
+        if (tab.favIconUrl) continue
+        const origin = websiteOrigin(tab.url)
+        const icon = origin && byOrigin.get(origin)
+        if (!icon) continue
+        tab.favIconUrl = icon
+        changed = true
+        filled++
+      }
+      if (changed) touch(list)
+    }
+    if (filled) {
+      // Updating icons must not remove existing tabs when deduplication is enabled.
+      await setLists(lists, { ...await getOptions(), removeDuplicate: false })
+      scheduleSync()
+    }
+    return filled
   })
 
 export const addList = (partial: Partial<TabList>, index?: number) =>
