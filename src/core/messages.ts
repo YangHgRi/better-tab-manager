@@ -3,6 +3,18 @@ import type { SyncState, TabList, TrashEntry, TrashTabEntry } from './types'
 
 export type StoreWhich = 'selected' | 'all' | 'all-windows' | 'left' | 'right' | 'twoside'
 
+export interface RemovalUndo {
+  lists: TabList[]
+  trash: { listId: string; deletedAt: number }[]
+  tabTrash: string[]
+}
+
+export interface TabSelector {
+  listId: string
+  index: number
+  url: string
+}
+
 export type Message =
   | { type: 'store-tabs'; which: StoreWhich; listId?: string }
   /** store every tab in the sender's own window except the extension's pages (the empty lists page's button) */
@@ -13,9 +25,12 @@ export type Message =
   | { type: 'lists-set-order'; ids: string[] }
   | { type: 'lists-replace'; lists: TabList[] }
   | { type: 'restore-list'; id: string; newWindow?: boolean; remove?: boolean }
-  | { type: 'trash-restore'; id: string }
+  | { type: 'trash-restore'; id: string; deletedAt: number; index?: number }
   | { type: 'tab-remove'; listId: string; index: number; url: string }
+  | { type: 'tabs-remove'; tabs: TabSelector[] }
+  | { type: 'removal-undo'; undo: RemovalUndo }
   | { type: 'tab-trash-restore'; id: string }
+  | { type: 'tab-trash-restore-group'; listId: string }
   | { type: 'trash-delete'; id: string; deletedAt: number }
   | { type: 'trash-put'; entry: TrashEntry }
   | { type: 'tab-trash-delete'; id: string }

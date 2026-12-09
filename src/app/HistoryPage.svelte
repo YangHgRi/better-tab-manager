@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { TabItem, TabList, TrashEntry, TrashTabEntry } from '../core/types'
+  import type { TabItem, TrashEntry, TrashTabEntry } from '../core/types'
   import Icon from '../ui/Icon.svelte'
   import { errorText } from '../i18n/errors.svelte'
   import { t } from '../i18n/i18n.svelte'
@@ -10,15 +10,27 @@
   import { canOpenFileUrls, isFileUrl } from '../core/file-urls'
   import { showFileAccessToast } from './file-access'
 
-  type FeedEntry = { kind: 'list'; entry: TrashEntry } | { kind: 'tab'; entry: TrashTabEntry }
+  type FeedEntry =
+    | { kind: 'list'; entry: TrashEntry; deletedAt: number }
+    | { kind: 'group'; listId: string; entries: TrashTabEntry[]; deletedAt: number }
 
-  const feed = $derived(
-    [
-      // guard against any legacy 0-tab list entries slipping through
-      ...app.trash.filter(t => t.list.tabs.length > 0).map(entry => ({ kind: 'list', entry }) as FeedEntry),
-      ...app.tabTrash.map(entry => ({ kind: 'tab', entry }) as FeedEntry),
-    ].sort((a, b) => b.entry.deletedAt - a.entry.deletedAt),
-  )
+  const feed = $derived.by(() => {
+    const groups = new Map<string, TrashTabEntry[]>()
+    for (const entry of app.tabTrash) {
+      const entries = groups.get(entry.listId)
+      if (entries) entries.push(entry)
+      else groups.set(entry.listId, [entry])
+    }
+    const items: FeedEntry[] = app.trash
+      // Guard against legacy empty-list entries slipping through.
+      .filter(entry => entry.list.tabs.length > 0)
+      .map(entry => ({ kind: 'list', entry, deletedAt: entry.deletedAt }))
+    for (const [listId, entries] of groups) {
+      entries.sort((a, b) => b.deletedAt - a.deletedAt)
+      items.push({ kind: 'group', listId, entries, deletedAt: entries[0].deletedAt })
+    }
+    return items.sort((a, b) => b.deletedAt - a.deletedAt)
+  })
 
   const CAP = 10
   let showAll = $state(false)
@@ -50,14 +62,19 @@
     chrome.tabs.create({ url, active: app.opts.focusOpenedTab }).catch(e => toast(errorText(e), 'error'))
   }
 
-  const recover = async (id: string) => {
-    const { ok } = await act({ type: 'trash-restore', id })
-    if (ok) toast(t('history.toast.listRecovered'))
+  const recover = async (entry: TrashEntry, index?: number) => {
+    const { ok } = await act({ type: 'trash-restore', id: entry.list._id, deletedAt: entry.deletedAt, ...(index === undefined ? {} : { index }) })
+    if (ok) toast(t(index === undefined ? 'history.toast.listRecovered' : 'history.toast.tabRecovered'))
   }
 
   const recoverTab = async (id: string) => {
     const { ok } = await act({ type: 'tab-trash-restore', id })
     if (ok) toast(t('history.toast.tabRecovered'))
+  }
+
+  const recoverGroup = async (listId: string) => {
+    const { ok } = await act({ type: 'tab-trash-restore-group', listId })
+    if (ok) toast(t('history.toast.listRecovered'))
   }
 
   const deleteListForever = async (entry: TrashEntry) => {
@@ -116,7 +133,7 @@
       class="icon-btn"
       title={t('history.action.recoverList')}
       aria-label={t('history.action.recoverList')}
-      onclick={e => (e.stopPropagation(), recover(entry.list._id))}
+      onclick={e => (e.stopPropagation(), recover(entry))}
     >
       <Icon name="restore" size={15} />
     </button>
@@ -131,14 +148,30 @@
   </div>
 {/snippet}
 
-{#snippet tabsPreview(list: TabList)}
-  <div class="tab-list">
-    {#each list.tabs as tab, i (i)}
-      <button class="tab" title={tab.url} onclick={() => openTab(tab.url)}>
-        {@render favicon(tab)}
-        <span class="tab-title">{tab.title || tab.url}</span>
-        <span class="tab-domain">{domain(tab.url)}</span>
+{#snippet snapshotTab(entry: TrashEntry, tab: TabItem, index: number)}
+  <div class="tab-entry snapshot-tab">
+    <button class="tab" title={tab.url} onclick={() => openTab(tab.url)}>
+      {@render favicon(tab)}
+      <span class="tab-title">{tab.title || tab.url}</span>
+      <span class="tab-domain">{domain(tab.url)}</span>
+    </button>
+    <div class="actions slide">
+      <button
+        class="icon-btn"
+        title={t('history.action.recoverTab')}
+        aria-label={t('history.action.recoverTab')}
+        onclick={() => recover(entry, index)}
+      >
+        <Icon name="restore" size={15} />
       </button>
+    </div>
+  </div>
+{/snippet}
+
+{#snippet tabsPreview(entry: TrashEntry)}
+  <div class="tab-list">
+    {#each entry.list.tabs as tab, i (i)}
+      {@render snapshotTab(entry, tab, i)}
     {/each}
   </div>
 {/snippet}
@@ -161,7 +194,7 @@
     {/if}
   {:else}
     <div class="card">
-      {#each visible as item (item.kind + (item.kind === 'list' ? item.entry.list._id + item.entry.deletedAt : item.entry.id))}
+      {#each visible as item (item.kind === 'list' ? `list:${item.entry.list._id}:${item.entry.deletedAt}` : `group:${item.listId}`)}
         {#if item.kind === 'list'}
           {@const entry = item.entry}
           {@const key = entry.list._id + entry.deletedAt}
@@ -180,7 +213,7 @@
                 {@render listActions(entry)}
               </div>
               {#if !collapsed[key]}
-                {@render tabsPreview(entry.list)}
+                {@render tabsPreview(entry)}
               {/if}
             {:else}
               <!-- untitled: no header row — tabs start at the top, chevron in a
@@ -200,11 +233,7 @@
                     </button>
                   {:else}
                     {#each entry.list.tabs as tab, i (i)}
-                      <button class="tab" title={tab.url} onclick={() => openTab(tab.url)}>
-                        {@render favicon(tab)}
-                        <span class="tab-title">{tab.title || tab.url}</span>
-                        <span class="tab-domain">{domain(tab.url)}</span>
-                      </button>
+                      {@render snapshotTab(entry, tab, i)}
                     {/each}
                   {/if}
                 </div>
@@ -216,42 +245,70 @@
             {/if}
           </div>
         {:else}
-          {@const entry = item.entry}
-          <div class="entry">
-            <div class="tab-entry">
-              <button
-                class="tab"
-                title={t('history.tabTooltip', {
-                  url: entry.tab.url,
-                  list: entry.listTitle || t('history.untitled'),
-                  when: timeAgo(entry.deletedAt),
-                })}
-                onclick={() => openTab(entry.tab.url)}
-              >
-                {@render favicon(entry.tab)}
-                <span class="tab-title">{entry.tab.title || entry.tab.url}</span>
-                <span class="tab-domain">{domain(entry.tab.url)}</span>
-              </button>
-              <span class="deleted-when">{timeAgo(entry.deletedAt)}</span>
+          {@const key = `group:${item.listId}`}
+          {@const title = item.entries.find(entry => entry.listTitle)?.listTitle || t('history.untitled')}
+          <div class="entry tab-group">
+            <div
+              class="row"
+              role="button"
+              tabindex="0"
+              onclick={() => toggle(key)}
+              onkeydown={e => e.key === 'Enter' && toggle(key)}
+            >
+              <span class="chevron" class:open={!collapsed[key]}><Icon name="chevron" size={14} /></span>
+              <div class="label">{title}</div>
+              <span class="deleted-when">{timeAgo(item.deletedAt)}</span>
               <div class="actions slide">
                 <button
                   class="icon-btn"
-                  title={t('history.action.recoverTab')}
-                  aria-label={t('history.action.recoverTab')}
-                  onclick={() => recoverTab(entry.id)}
+                  title={t('history.action.recoverList')}
+                  aria-label={t('history.action.recoverList')}
+                  onclick={e => (e.stopPropagation(), recoverGroup(item.listId))}
                 >
                   <Icon name="restore" size={15} />
                 </button>
-                <button
-                  class="icon-btn del"
-                  title={t('history.action.deletePermanently')}
-                  aria-label={t('history.action.deletePermanently')}
-                  onclick={() => deleteTabForever(entry)}
-                >
-                  <Icon name="trash" size={15} />
-                </button>
               </div>
             </div>
+            {#if !collapsed[key]}
+              <div class="tab-list">
+                {#each item.entries as entry (entry.id)}
+                  <div class="tab-entry">
+                    <button
+                      class="tab"
+                      title={t('history.tabTooltip', {
+                        url: entry.tab.url,
+                        list: entry.listTitle || t('history.untitled'),
+                        when: timeAgo(entry.deletedAt),
+                      })}
+                      onclick={() => openTab(entry.tab.url)}
+                    >
+                      {@render favicon(entry.tab)}
+                      <span class="tab-title">{entry.tab.title || entry.tab.url}</span>
+                      <span class="tab-domain">{domain(entry.tab.url)}</span>
+                    </button>
+                    <span class="deleted-when">{timeAgo(entry.deletedAt)}</span>
+                    <div class="actions slide">
+                      <button
+                        class="icon-btn"
+                        title={t('history.action.recoverTab')}
+                        aria-label={t('history.action.recoverTab')}
+                        onclick={() => recoverTab(entry.id)}
+                      >
+                        <Icon name="restore" size={15} />
+                      </button>
+                      <button
+                        class="icon-btn del"
+                        title={t('history.action.deletePermanently')}
+                        aria-label={t('history.action.deletePermanently')}
+                        onclick={() => deleteTabForever(entry)}
+                      >
+                        <Icon name="trash" size={15} />
+                      </button>
+                    </div>
+                  </div>
+                {/each}
+              </div>
+            {/if}
           </div>
         {/if}
       {/each}

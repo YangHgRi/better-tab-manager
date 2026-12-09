@@ -139,11 +139,13 @@ export const addToTrash = async (lists: TabList[]) => {
   // never trash empty husks — a list emptied by removing its last tab isn't
   // worth recovering (and would show as a 0-tab entry in History)
   const recoverable = lists.filter(l => l.tabs.length > 0)
-  if (recoverable.length === 0) return
-  if ((await getTrashTtl()) === 0) return
-  const now = Date.now()
+  if (recoverable.length === 0 || (await getTrashTtl()) === 0) return []
   const existing = await getTrash()
-  await setTrash([...recoverable.map(list => ({ list, deletedAt: now })), ...existing])
+  let now = Date.now()
+  while (recoverable.some(list => existing.some(entry => entry.list._id === list._id && entry.deletedAt === now))) now++
+  const entries = recoverable.map(list => ({ list, deletedAt: now }))
+  await setTrash([...entries, ...existing])
+  return entries
 }
 
 export const getTabTrash = async (): Promise<TrashTabEntry[]> => {
@@ -157,13 +159,13 @@ export const setTabTrash = async (trash: TrashTabEntry[]) => {
   await chrome.storage.local.set({ [TAB_TRASH_KEY]: trash.slice(0, TRASH_MAX_ENTRIES) })
 }
 
-export const addToTabTrash = async (removed: { tab: TabItem; listId: string; listTitle: string }[]) => {
-  if (removed.length === 0) return
-  if ((await getTrashTtl()) === 0) return
+export const addToTabTrash = async (removed: { tab: TabItem; listId: string; listTitle: string; list?: Omit<TabList, 'tabs'> }[]) => {
+  if (removed.length === 0 || (await getTrashTtl()) === 0) return []
   const now = Date.now()
   const existing = await getTabTrash()
   const entries = removed.map(r => ({ id: genId(), ...r, deletedAt: now }))
   await setTabTrash([...entries, ...existing])
+  return entries
 }
 
 export const STORAGE_KEYS = { LISTS_KEY, OPTS_KEY, SYNC_CONFIG_KEY, SYNC_STATE_KEY, TOMBSTONES_KEY, TRASH_KEY, TAB_TRASH_KEY }
