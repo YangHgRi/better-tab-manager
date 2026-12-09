@@ -19,6 +19,7 @@ import {
 import {
   DEVICE_ALARM,
   DEVICE_PULL_ALARM,
+  GIST_PULL_ALARM,
   MIRROR_ALARM,
   SYNC_ALARM,
   autoSyncStartup,
@@ -28,6 +29,7 @@ import {
   pullMerge,
   pushDeviceNow,
   pushNow,
+  reconcileGistPullAlarm,
   scheduleSync,
   setDeviceSync,
   setMirror,
@@ -108,6 +110,7 @@ chrome.alarms.onAlarm.addListener(alarm => {
   if (alarm.name === SYNC_ALARM) pushNow().catch(() => {})
   else if (alarm.name === DEVICE_ALARM) pushDeviceNow().catch(() => {})
   else if (alarm.name === DEVICE_PULL_ALARM) onDeviceRemoteChange().catch(() => {})
+  else if (alarm.name === GIST_PULL_ALARM) pullMerge(true).catch(() => {})
   else if (alarm.name === MIRROR_ALARM) mirrorNow().catch(() => {})
 })
 
@@ -120,6 +123,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     return
   }
   if (area !== 'local') return
+  if (changes.syncConfig) reconcileGistPullAlarm().catch(() => {})
   if (changes.lists || changes.opts) {
     clearTimeout(menuRebuildTimer)
     menuRebuildTimer = setTimeout(rebuildMenus, 2000)
@@ -216,3 +220,6 @@ chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) =>
   )
   return true
 })
+
+// Worker wakeups preserve an existing interval, recreating it only if missing.
+reconcileGistPullAlarm().catch(() => {})

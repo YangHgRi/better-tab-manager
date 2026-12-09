@@ -292,7 +292,7 @@ export const en: Catalog = {
   'sync.autoLabel': 'Automatic sync',
   'sync.autoDescBefore': 'Uploads your lists and settings to ',
   'sync.autoDescLink': 'your private gist',
-  'sync.autoDescAfter': ' shortly after every change, and merges from it on browser startup. Newer edits win; deletions sync too.',
+  'sync.autoDescAfter': ' shortly after every change, and checks for and merges remote updates on browser startup and every {minutes} minutes while running. Newer edits win; deletions sync too.',
   'sync.statusLabel': 'Status',
   'sync.lastSynced': 'Last synced {ago} ({time})',
   'sync.notSyncedYet': 'Not synced yet',

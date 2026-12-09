@@ -280,7 +280,7 @@ export const zhCN: Catalog = {
   'sync.autoLabel': '自动同步',
   'sync.autoDescBefore': '将你的列表和设置上传到 ',
   'sync.autoDescLink': '你的私有 gist',
-  'sync.autoDescAfter': '，每次更改后不久便上传，并在浏览器启动时从中合并。较新的编辑优先；删除操作也会同步。',
+  'sync.autoDescAfter': '，每次更改后不久便上传，并在浏览器启动时及运行期间每 {minutes} 分钟检查并合并远端更新。较新的编辑优先；删除操作也会同步。',
   'sync.statusLabel': '状态',
   'sync.lastSynced': '上次同步于{ago}（{time}）',
   'sync.notSyncedYet': '尚未同步',

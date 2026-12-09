@@ -2,6 +2,7 @@
   import { errorText } from '../i18n/errors.svelte'
   import { t } from '../i18n/i18n.svelte'
   import { setSyncConfig } from '../core/storage'
+  import { GIST_PULL_INTERVAL_MINUTES } from '../core/sync/gist'
   import Icon from '../ui/Icon.svelte'
   import { app } from '../ui/state.svelte'
   import { fullTime, timeAgo } from '../ui/time'
@@ -150,7 +151,7 @@
         <div class="text">
           <div class="label">{t('sync.autoLabel')}</div>
           <div class="desc">
-            {t('sync.autoDescBefore')}<a href={`https://gist.github.com/${app.syncConfig.gistId}`} target="_blank" rel="noreferrer">{t('sync.autoDescLink')}</a>{t('sync.autoDescAfter')}
+            {t('sync.autoDescBefore')}<a href={`https://gist.github.com/${app.syncConfig.gistId}`} target="_blank" rel="noreferrer">{t('sync.autoDescLink')}</a>{t('sync.autoDescAfter', { minutes: GIST_PULL_INTERVAL_MINUTES })}
           </div>
         </div>
         <input

@@ -282,7 +282,7 @@ export const es: Catalog = {
   'sync.autoLabel': 'Sincronización automática',
   'sync.autoDescBefore': 'Sube tus listas y ajustes a ',
   'sync.autoDescLink': 'tu gist privado',
-  'sync.autoDescAfter': ' poco después de cada cambio, y los combina desde él al iniciar el navegador. Ganan las ediciones más recientes; las eliminaciones también se sincronizan.',
+  'sync.autoDescAfter': ' poco después de cada cambio, y busca y combina las actualizaciones remotas al iniciar el navegador y cada {minutes} minutos mientras está en ejecución. Ganan las ediciones más recientes; las eliminaciones también se sincronizan.',
   'sync.statusLabel': 'Estado',
   'sync.lastSynced': 'Última sincronización {ago} ({time})',
   'sync.notSyncedYet': 'Aún no sincronizado',

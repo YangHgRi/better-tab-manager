@@ -15,18 +15,40 @@ import {
   setTombstones,
 } from '../core/storage'
 import { clearDevice, pushDevice, pullDevice, readDeviceMeta } from '../core/sync/device'
-import { GistProvider, createSyncGist } from '../core/sync/gist'
+import { GIST_PULL_INTERVAL_MINUTES, GistProvider, createSyncGist } from '../core/sync/gist'
 import { mergeLists } from '../core/sync/merge'
 import type { Snapshot, TabList, Tombstone } from '../core/types'
 import { rebuildMirror, teardownMirror } from './bookmark-mirror'
 import { enqueue } from './mutations'
 
 export const SYNC_ALARM = 'sync-push' // gist
+export const GIST_PULL_ALARM = 'gist-pull'
 export const DEVICE_ALARM = 'device-push' // storage.sync write
 export const DEVICE_PULL_ALARM = 'device-pull' // storage.sync remote-change merge
 export const MIRROR_ALARM = 'mirror-sync' // bookmark rebuild
 const PUSH_DELAY_MINUTES = 0.5
 const FAST_DELAY_MINUTES = 0.25
+
+// Serialize reconciliation so startup resets and configuration changes cannot
+// leave an alarm created by an older configuration behind.
+let gistAlarmUpdate: Promise<void> = Promise.resolve()
+export const reconcileGistPullAlarm = (reset = false): Promise<void> => {
+  gistAlarmUpdate = gistAlarmUpdate.catch(() => {}).then(async () => {
+    const config = await getSyncConfig()
+    if (!config.enabled || !config.gistToken || !config.gistId) {
+      await chrome.alarms.clear(GIST_PULL_ALARM)
+      return
+    }
+    const alarm = await chrome.alarms.get(GIST_PULL_ALARM)
+    if (reset || alarm?.periodInMinutes !== GIST_PULL_INTERVAL_MINUTES) {
+      await chrome.alarms.create(GIST_PULL_ALARM, {
+        delayInMinutes: GIST_PULL_INTERVAL_MINUTES,
+        periodInMinutes: GIST_PULL_INTERVAL_MINUTES,
+      })
+    }
+  })
+  return gistAlarmUpdate
+}
 
 /**
  * Debounced fan-out: every local mutation re-arms the alarms for whichever
@@ -203,23 +225,51 @@ export const setupSync = async (token: string, existingGistId?: string) => {
   return { gistId }
 }
 
-export const pullMerge = async () => {
+const gistPulls = new Map<string, Promise<{ count: number }>>()
+
+export const pullMerge = async (automatic = false): Promise<{ count: number }> => {
   const config = await getSyncConfig()
-  if (!config.gistToken || !config.gistId) throw new LocalizedError('error.gistNotConfigured')
+  if (automatic && !config.enabled) return { count: 0 }
+  if (!config.gistToken || !config.gistId) {
+    if (automatic) return { count: 0 }
+    throw new LocalizedError('error.gistNotConfigured')
+  }
+  const pending = gistPulls.get(config.gistId)
+  if (pending) return pending
+
+  const pull = (async () => {
+    const key = `gistEtag:${config.gistId}`
+    try {
+      const stored = automatic ? await chrome.storage.local.get(key) : {}
+      const result = await new GistProvider(config.gistToken, config.gistId).pullIfChanged(stored[key])
+      const current = await getSyncConfig()
+      if (current.gistId !== config.gistId || current.gistToken !== config.gistToken || (automatic && !current.enabled)) {
+        return { count: 0 }
+      }
+      if (!result) return { count: (await getLists()).length }
+      if (!result.snapshot) throw new LocalizedError('error.gistNoData')
+      const { count } = await applyRemoteSnapshot(result.snapshot)
+      if (result.etag) await chrome.storage.local.set({ [key]: result.etag })
+      else await chrome.storage.local.remove(key)
+      await setSyncState({ lastPullAt: Date.now(), error: null })
+      return { count }
+    } catch (e) {
+      await setSyncState({ error: serializeError(e) })
+      throw e
+    }
+  })()
+  gistPulls.set(config.gistId, pull)
   try {
-    const snapshot = await new GistProvider(config.gistToken, config.gistId).pull()
-    if (!snapshot) throw new LocalizedError('error.gistNoData')
-    const { count } = await applyRemoteSnapshot(snapshot)
-    await setSyncState({ lastPullAt: Date.now(), error: null })
-    return { count }
-  } catch (e) {
-    await setSyncState({ error: serializeError(e) })
-    throw e
+    return await pull
+  } finally {
+    gistPulls.delete(config.gistId)
   }
 }
 
 /** Best-effort convergence on browser startup for whichever transports are on. */
 export const autoSyncStartup = async () => {
+  // A browser restart starts a fresh interval; missed checks are not replayed.
+  await reconcileGistPullAlarm(true)
   const config = await getSyncConfig()
   if (config.enabled && config.gistToken && config.gistId) await pullMerge().catch(() => {})
   if (config.deviceSync) await onDeviceRemoteChange().catch(() => {})

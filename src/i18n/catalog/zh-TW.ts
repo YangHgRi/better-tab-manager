@@ -280,7 +280,7 @@ export const zhTW: Catalog = {
   'sync.autoLabel': '自動同步',
   'sync.autoDescBefore': '在每次變更後不久，將你的清單與設定上傳到 ',
   'sync.autoDescLink': '你的私人 gist',
-  'sync.autoDescAfter': '，並在瀏覽器啟動時從中合併。較新的編輯優先；刪除也會同步。',
+  'sync.autoDescAfter': '，並在瀏覽器啟動時及執行期間每 {minutes} 分鐘檢查並合併遠端更新。較新的編輯優先；刪除也會同步。',
   'sync.statusLabel': '狀態',
   'sync.lastSynced': '上次同步於 {ago}（{time}）',
   'sync.notSyncedYet': '尚未同步',
