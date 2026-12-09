@@ -1,3 +1,4 @@
+import { deserializeError } from './errors'
 import type { SyncState, TabList, TrashEntry, TrashTabEntry } from './types'
 
 export type StoreWhich = 'selected' | 'all' | 'all-windows' | 'left' | 'right' | 'twoside'
@@ -39,7 +40,7 @@ export interface SyncSetupResult {
 export const send = <T = unknown>(message: Message): Promise<T> =>
   chrome.runtime.sendMessage(message).then(response => {
     if (response && typeof response === 'object' && 'error' in response && response.error) {
-      throw new Error(String(response.error))
+      throw deserializeError(response.error)
     }
     return response?.result as T
   })

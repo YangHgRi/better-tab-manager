@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Options } from '../core/options'
-  import { registeredLocales, t } from '../i18n/i18n.svelte'
+  import { t } from '../i18n/i18n.svelte'
+  import { registeredLocales } from '../i18n/translate'
   import { LOCALES } from '../i18n/locales'
   import { setOptions } from '../core/storage'
   import { app } from '../ui/state.svelte'

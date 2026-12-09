@@ -6,6 +6,7 @@
   import Icon from '../ui/Icon.svelte'
   import { app } from '../ui/state.svelte'
   import { toast } from '../ui/toast.svelte'
+  import { announceDrag } from '../ui/dnd'
   import { act } from './actions'
   import { startAutoScroll, stopAutoScroll } from './dnd-autoscroll'
   import { filters, filtersActive } from './filters.svelte'
@@ -30,6 +31,7 @@
     id: string
     list: TabList
   }
+  const listLabel = (item: ListItem) => item.list.title || t('card.untitled')
 
   const matches = (list: TabList) => {
     if (filters.tag && !list.tags.includes(filters.tag)) return false
@@ -53,6 +55,7 @@
   const canReorder = $derived(!filtersActive())
 
   const onConsider = (e: CustomEvent<DndEvent<ListItem>>) => {
+    announceDrag(e.detail, listLabel, t('dnd.lists'))
     dragging = true
     startAutoScroll()
     dndItems = e.detail.items
@@ -74,6 +77,7 @@
   const shortcutKeys = /Mac/i.test(navigator.platform) ? ['⌥', '⇧', 'S'] : ['Alt', 'Shift', 'S']
 
   const onFinalize = (e: CustomEvent<DndEvent<ListItem>>) => {
+    announceDrag(e.detail, listLabel, t('dnd.lists'))
     dndItems = e.detail.items
     dragging = false
     stopAutoScroll()
@@ -84,6 +88,8 @@
 </script>
 
 <div class="page">
+  <span id="dnd-instructions" hidden>{t('dnd.instructions')}</span>
+  <span id="dnd-disabled" hidden>{t('dnd.disabled')}</span>
   {#if app.loaded && app.lists.length === 0}
     <div class="welcome">
       <section class="hello">
@@ -166,12 +172,15 @@
   {:else}
     <div
       class="lists"
-      use:dndzone={{ items: dndItems, type: 'list', flipDurationMs: 150, dragDisabled: !canReorder, dropTargetStyle: {} }}
+      role="list"
+      aria-label={t('dnd.lists')}
+      aria-describedby={canReorder ? 'dnd-instructions' : 'dnd-disabled'}
+      use:dndzone={{ items: dndItems, type: 'list', flipDurationMs: 150, dragDisabled: !canReorder, dropTargetStyle: {}, autoAriaDisabled: true }}
       onconsider={onConsider}
       onfinalize={onFinalize}
     >
       {#each dndItems as item (item.id)}
-        <div class="list-wrap" animate:moveOnly={{ duration: flipMs }}>
+        <div class="list-wrap" role="listitem" aria-label={listLabel(item)} animate:moveOnly={{ duration: flipMs }}>
           <ListCard list={item.list} canDrag={canReorder} />
         </div>
       {/each}

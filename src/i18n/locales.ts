@@ -1,6 +1,6 @@
 /**
  * The languages the UI can display. Add a new one by dropping a catalog file in
- * `catalog/` and registering it in `i18n.svelte.ts` — this list drives the
+ * `catalog/` and registering it in `translate.ts` — this list drives the
  * Settings picker, so a language only appears once it has a catalog.
  */
 export interface LocaleMeta {

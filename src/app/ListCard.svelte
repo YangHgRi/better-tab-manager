@@ -15,6 +15,8 @@
   import { canOpenFileUrls, isFileUrl } from '../core/file-urls'
   import { showFileAccessToast } from './file-access'
   import { t } from '../i18n/i18n.svelte'
+  import { errorText } from '../i18n/errors.svelte'
+  import { announceDrag } from '../ui/dnd'
   import {
     type CarriedTab,
     type DragItem,
@@ -38,6 +40,7 @@
     id: string
     tab: TabItem
   }
+  const tabLabel = (item: TabDndItem) => item.tab.title || item.tab.url
 
   let tabItems = $state<TabDndItem[]>([])
   let draggingTabs = $state(false)
@@ -76,6 +79,7 @@
   let dropHere = $state(false)
 
   const onConsider = (e: CustomEvent<DndEvent<TabDndItem>>) => {
+    announceDrag(e.detail, tabLabel, list.title || t('dnd.tabs'))
     const info = e.detail.info
     let items = e.detail.items
     const trigger = info?.trigger
@@ -125,6 +129,7 @@
   }
 
   const onFinalize = (e: CustomEvent<DndEvent<TabDndItem>>) => {
+    announceDrag(e.detail, tabLabel, list.title || t('dnd.tabs'))
     const items = e.detail.items
     dropHere = false
     draggingTabs = false
@@ -354,7 +359,7 @@
       }
     } catch (e) {
       // it didn't open, so it must not be removed from the list either
-      toast(e instanceof Error ? e.message : String(e), 'error')
+      toast(errorText(e), 'error')
       return
     }
     // a tab stored from a group goes back into that group (join it if open)
@@ -561,8 +566,8 @@
                   class="swatch"
                   class:active={list.color === name}
                   style:background={name ? LIST_COLORS[name] : 'var(--surface-2)'}
-                  title={name || t('card.noColor')}
-                  aria-label={name || t('card.noColor')}
+                  title={name ? t(`color.${name}`) : t('card.noColor')}
+                  aria-label={name ? t(`color.${name}`) : t('card.noColor')}
                   onclick={() => setColor(name)}
                 ></button>
               {/each}
@@ -610,6 +615,9 @@
       class:bridged={tabDnd.dragging}
       class:drop-here={dropHere}
       bind:this={tabsEl}
+      role="list"
+      aria-label={list.title || t('dnd.tabs')}
+      aria-describedby={selection.shift ? 'dnd-disabled' : 'dnd-instructions'}
       use:dndzone={{
         items: tabItems,
         type: 'tab',
@@ -622,12 +630,13 @@
         dragDisabled: selection.shift,
         transformDraggedElement: addDragBadge,
         dropTargetStyle: {},
+        autoAriaDisabled: true,
       }}
       onconsider={onConsider}
       onfinalize={onFinalize}
     >
       {#each tabItems as item, index (item.id)}
-        <div class="tab-wrap" class:leaving={leavingTabs.has(item.id)} animate:flip={{ duration: 120 }}>
+        <div class="tab-wrap" role="listitem" aria-label={tabLabel(item)} class:leaving={leavingTabs.has(item.id)} animate:flip={{ duration: 120 }}>
           <TabRow
             tab={item.tab}
             listId={list._id}

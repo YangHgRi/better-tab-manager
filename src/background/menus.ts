@@ -1,5 +1,6 @@
 import { getLists, getOptions } from '../core/storage'
 import type { TabList } from '../core/types'
+import { resolveLocale, translate } from '../i18n/translate'
 import {
   openTabLists,
   storeAllTabs,
@@ -27,8 +28,10 @@ const createMenuTree = async (
   contexts: chrome.contextMenus.ContextType[],
   titledLists: TabList[],
   prefix: string,
+  locale: string,
   rootParentId?: string,
 ): Promise<void> => {
+  const t = (key: string) => translate(locale, key)
   const create = (props: chrome.contextMenus.CreateProperties) =>
     new Promise<void>(resolve => {
       chrome.contextMenus.create({
@@ -40,22 +43,22 @@ const createMenuTree = async (
         resolve()
       })
     })
-  if (prefix === '') await create({ id: 'SHOW_TAB_LIST', title: 'Open Better Tab Manager', contexts })
-  await create({ id: 'STORE_SELECTED', title: 'Store selected tabs', contexts })
-  await create({ id: 'STORE_GROUP', title: "Store this tab's group", contexts })
-  await create({ id: 'STORE', title: 'Store tabs…', contexts })
-  await create({ id: 'STORE.STORE_ALL', parentId: 'STORE', title: 'All tabs in this window', contexts })
-  await create({ id: 'STORE.STORE_ALL_WINDOWS', parentId: 'STORE', title: 'All tabs in all windows', contexts })
-  await create({ id: 'STORE.STORE_LEFT', parentId: 'STORE', title: 'Tabs to the left', contexts })
-  await create({ id: 'STORE.STORE_RIGHT', parentId: 'STORE', title: 'Tabs to the right', contexts })
-  await create({ id: 'STORE.STORE_TWOSIDE', parentId: 'STORE', title: 'Tabs on both sides', contexts })
+  if (prefix === '') await create({ id: 'SHOW_TAB_LIST', title: t('popup.openApp'), contexts })
+  await create({ id: 'STORE_SELECTED', title: t('popup.storeSelected'), contexts })
+  await create({ id: 'STORE_GROUP', title: t('menu.storeGroup'), contexts })
+  await create({ id: 'STORE', title: t('menu.storeTabs'), contexts })
+  await create({ id: 'STORE.STORE_ALL', parentId: 'STORE', title: t('menu.allInWindow'), contexts })
+  await create({ id: 'STORE.STORE_ALL_WINDOWS', parentId: 'STORE', title: t('menu.allInAllWindows'), contexts })
+  await create({ id: 'STORE.STORE_LEFT', parentId: 'STORE', title: t('menu.left'), contexts })
+  await create({ id: 'STORE.STORE_RIGHT', parentId: 'STORE', title: t('menu.right'), contexts })
+  await create({ id: 'STORE.STORE_TWOSIDE', parentId: 'STORE', title: t('menu.bothSides'), contexts })
 
   if (titledLists.length > 0) {
-    await create({ id: 'TO_LIST', title: 'Store to list…', contexts })
+    await create({ id: 'TO_LIST', title: t('menu.toList'), contexts })
     for (const list of titledLists.slice(0, 20)) {
       await create({ id: `TO_LIST|${list._id}`, parentId: 'TO_LIST', title: list.title, contexts })
-      await create({ id: `TO_LIST.STORE_SELECTED|${list._id}`, parentId: `TO_LIST|${list._id}`, title: 'Selected tabs', contexts })
-      await create({ id: `TO_LIST.STORE_ALL|${list._id}`, parentId: `TO_LIST|${list._id}`, title: 'All tabs in this window', contexts })
+      await create({ id: `TO_LIST.STORE_SELECTED|${list._id}`, parentId: `TO_LIST|${list._id}`, title: t('menu.selected'), contexts })
+      await create({ id: `TO_LIST.STORE_ALL|${list._id}`, parentId: `TO_LIST|${list._id}`, title: t('menu.allInWindow'), contexts })
     }
   }
 }
@@ -78,16 +81,17 @@ const createTabRoot = (contexts: chrome.contextMenus.ContextType[], visible: boo
 export const rebuildMenus = async () => {
   await chrome.contextMenus.removeAll()
   const opts = await getOptions()
+  const locale = resolveLocale(opts.locale, navigator.languages ?? [navigator.language])
   const contexts: chrome.contextMenus.ContextType[] = ['action']
   // when the page menu is on, always include links/images/selections too
   if (opts.pageContext) contexts.push('page', 'all')
   const titledLists = (await getLists()).filter(list => list.title)
-  await createMenuTree(contexts, titledLists, '')
+  await createMenuTree(contexts, titledLists, '', locale)
   // Chrome 150 adds "tab"; the project's pinned Chrome types predate it.
   const tabContexts = ['tab' as unknown as chrome.contextMenus.ContextType]
   const tabContextSupported = await createTabRoot(tabContexts, opts.tabContext)
   if (tabContextSupported) {
-    if (opts.tabContext) await createMenuTree(tabContexts, titledLists, 'TAB.', 'TAB')
+    if (opts.tabContext) await createMenuTree(tabContexts, titledLists, 'TAB.', locale, 'TAB')
     else await chrome.contextMenus.remove('TAB')
   }
   await chrome.storage.session.set({ tabContextSupported })

@@ -1,14 +1,17 @@
 <script lang="ts">
   import { openFileAccessSettings } from '../core/file-urls'
   import { send } from '../core/messages'
-  import { t } from '../i18n/i18n.svelte'
+  import { applyLocale, t } from '../i18n/i18n.svelte'
   import Icon from '../ui/Icon.svelte'
   import { app, applyTheme, initState } from '../ui/state.svelte'
 
   initState()
 
   $effect(() => {
-    if (app.loaded) applyTheme(app.opts.theme)
+    if (app.loaded) {
+      applyTheme(app.opts.theme)
+      applyLocale(app.opts.locale)
+    }
   })
 
   const recent = $derived(app.lists.slice(0, 6))

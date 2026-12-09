@@ -1,3 +1,4 @@
+import { LocalizedError } from './errors'
 import type { Snapshot, TabItem, TabList, Tombstone } from './types'
 
 // file: is deliberately absent — local files can be reopened once the user allows
@@ -69,7 +70,7 @@ export const createSnapshot = (
 /** Accepts a v2 snapshot or a bare v1 lists array; returns lists or throws. */
 export const parseSnapshot = (data: unknown): TabList[] => {
   const raw = Array.isArray(data) ? data : (data as Snapshot)?.lists
-  if (!Array.isArray(raw)) throw new Error('Unrecognized backup format')
+  if (!Array.isArray(raw)) throw new LocalizedError('error.backupFormat')
   return raw.filter(validateList).map(normalizeList)
 }
 

@@ -46,6 +46,7 @@ import {
   storeTabs,
   storeTwoSideTabs,
 } from './background/tabs'
+import { LocalizedError, serializeError } from './core/errors'
 import type { Message } from './core/messages'
 import { getLists, getOptions } from './core/storage'
 
@@ -163,7 +164,7 @@ const handleMessage = async (message: Message, sender: chrome.runtime.MessageSen
     case 'restore-list': {
       const lists = await getLists()
       const list = lists.find(l => l._id === message.id)
-      if (!list) throw new Error('List not found')
+      if (!list) throw new LocalizedError('error.listMissing')
       const { blocked } = await restoreList(list, { windowId: sender.tab?.windowId, newWindow: message.newWindow })
       // callers that don't decide (e.g. the popup) fall back to the option
       const opts = await getOptions()
@@ -211,7 +212,7 @@ const handleMessage = async (message: Message, sender: chrome.runtime.MessageSen
 chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
   handleMessage(message, sender).then(
     result => sendResponse({ result }),
-    error => sendResponse({ error: error instanceof Error ? error.message : String(error) }),
+    error => sendResponse({ error: serializeError(error) }),
   )
   return true
 })

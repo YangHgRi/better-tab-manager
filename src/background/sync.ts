@@ -1,3 +1,4 @@
+import { LocalizedError, serializeError } from '../core/errors'
 import { createSnapshot, normalizeList, parseSnapshot, parseTombstones } from '../core/lists'
 import { DEFAULT_OPTIONS, type Options } from '../core/options'
 import {
@@ -67,7 +68,7 @@ export const pushNow = async () => {
     await new GistProvider(config.gistToken, config.gistId).push(await buildSnapshot())
     await setSyncState({ lastPushAt: Date.now(), error: null })
   } catch (e) {
-    await setSyncState({ error: e instanceof Error ? e.message : String(e) })
+    await setSyncState({ error: serializeError(e) })
     throw e
   }
 }
@@ -82,10 +83,10 @@ export const pushDeviceNow = async () => {
     const { droppedLists } = await pushDevice(lists, tombstones, deviceId)
     await setSyncState({
       lastPushAt: Date.now(),
-      error: droppedLists > 0 ? `Device sync over quota — ${droppedLists} oldest list(s) not synced` : null,
+      error: droppedLists > 0 ? { key: 'error.deviceQuota', vars: { n: droppedLists } } : null,
     })
   } catch (e) {
-    await setSyncState({ error: e instanceof Error ? e.message : String(e) })
+    await setSyncState({ error: serializeError(e) })
     throw e
   }
 }
@@ -142,7 +143,7 @@ export const onDeviceRemoteChange = async () => {
     await applyRemoteSnapshot(snapshot)
     await setSyncState({ lastPullAt: Date.now(), error: null })
   } catch (e) {
-    await setSyncState({ error: e instanceof Error ? e.message : String(e) })
+    await setSyncState({ error: serializeError(e) })
   }
 }
 
@@ -190,7 +191,7 @@ export const setupSync = async (token: string, existingGistId?: string) => {
   const cleaned = existingGistId?.trim().replace(/^https:\/\/gist\.github\.com\/(?:[^/]+\/)?/, '')
   if (cleaned) {
     const snapshot = await new GistProvider(token, cleaned).pull()
-    if (!snapshot) throw new Error('That gist has no Better Tab Manager sync data')
+    if (!snapshot) throw new LocalizedError('error.gistNoData')
     await setSyncConfig({ ...(await getSyncConfig()), enabled: true, gistToken: token, gistId: cleaned })
     await applyRemoteSnapshot(snapshot)
     await setSyncState({ lastPullAt: Date.now(), error: null })
@@ -204,15 +205,15 @@ export const setupSync = async (token: string, existingGistId?: string) => {
 
 export const pullMerge = async () => {
   const config = await getSyncConfig()
-  if (!config.gistToken || !config.gistId) throw new Error('Sync is not configured')
+  if (!config.gistToken || !config.gistId) throw new LocalizedError('error.gistNotConfigured')
   try {
     const snapshot = await new GistProvider(config.gistToken, config.gistId).pull()
-    if (!snapshot) throw new Error('No sync data found in the gist')
+    if (!snapshot) throw new LocalizedError('error.gistNoData')
     const { count } = await applyRemoteSnapshot(snapshot)
     await setSyncState({ lastPullAt: Date.now(), error: null })
     return { count }
   } catch (e) {
-    await setSyncState({ error: e instanceof Error ? e.message : String(e) })
+    await setSyncState({ error: serializeError(e) })
     throw e
   }
 }

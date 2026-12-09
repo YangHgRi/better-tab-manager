@@ -1,3 +1,4 @@
+import { LocalizedError } from '../core/errors'
 import { rgbToOklch } from './color'
 import { DEFAULT_HUE } from './config'
 
@@ -29,7 +30,7 @@ const canvasOf = (source: ImageBitmap) => {
   canvas.width = source.width
   canvas.height = source.height
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error("That image couldn't be read.")
+  if (!ctx) throw new LocalizedError('error.imageRead')
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(source, 0, 0)
@@ -93,7 +94,7 @@ const scaledCanvas = (source: ImageBitmap, w: number, h: number) => {
   canvas.width = w
   canvas.height = h
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error("That image couldn't be read.")
+  if (!ctx) throw new LocalizedError('error.imageRead')
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(source, 0, 0, w, h)

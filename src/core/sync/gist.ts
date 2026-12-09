@@ -1,3 +1,4 @@
+import { LocalizedError } from '../errors'
 import type { Snapshot } from '../types'
 import type { SyncProvider } from './provider'
 
@@ -14,8 +15,9 @@ const headers = (token: string) => ({
 const request = async (token: string, path: string, init: RequestInit = {}) => {
   const res = await fetch(`${API}${path}`, { ...init, headers: headers(token) })
   if (!res.ok) {
-    const detail = res.status === 401 ? 'token rejected' : res.status === 404 ? 'gist not found' : `HTTP ${res.status}`
-    throw new Error(`GitHub API error: ${detail}`)
+    if (res.status === 401) throw new LocalizedError('error.gistTokenRejected')
+    if (res.status === 404) throw new LocalizedError('error.gistNotFound')
+    throw new LocalizedError('error.gistHttp', { status: res.status })
   }
   return res.json()
 }
@@ -52,9 +54,14 @@ export class GistProvider implements SyncProvider {
     let content: string = file.content
     if (file.truncated) {
       const res = await fetch(file.raw_url)
-      if (!res.ok) throw new Error(`Could not fetch gist content (HTTP ${res.status})`)
+      if (!res.ok) throw new LocalizedError('error.gistContentHttp', { status: res.status })
       content = await res.text()
     }
-    return JSON.parse(content)
+    try {
+      return JSON.parse(content)
+    } catch (error) {
+      if (error instanceof SyntaxError) throw new LocalizedError('error.backupFormat')
+      throw error
+    }
   }
 }

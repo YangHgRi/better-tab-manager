@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '../i18n/i18n.svelte'
+  import { errorText } from '../i18n/errors.svelte'
   import Icon from '../ui/Icon.svelte'
   import { app } from '../ui/state.svelte'
   import { toast } from '../ui/toast.svelte'
@@ -10,7 +11,7 @@
   let config = $state<BgConfig>({ ...DEFAULT_BG })
   let dark = $state(document.documentElement.dataset.theme === 'dark')
   let busy = $state(false)
-  let error = $state('')
+  let error = $state<unknown>(null)
   let pickerSlot: Slot = 'light'
   let fileInput: HTMLInputElement
 
@@ -115,13 +116,13 @@
     const slot = pickerSlot
     if (!file) return
     busy = true
-    error = ''
+    error = null
     try {
       const { dataUrl, thumb, hue } = await prepareImage(file)
       const upload = { image: dataUrl, thumb, hue }
       save({ kind: 'image', [slot]: upload })
     } catch (err) {
-      error = err instanceof Error ? err.message : t('bg.imageError')
+      error = err
     } finally {
       busy = false
       input.value = '' // so re-picking the same file still fires a change
@@ -148,8 +149,8 @@
           <button
             class="swatch"
             class:active={config.kind === 'preset' && config.presetId === preset.id}
-            title={preset.label}
-            aria-label={preset.label}
+            title={t(`bg.preset.${preset.id}`)}
+            aria-label={t(`bg.preset.${preset.id}`)}
             onclick={() => pickPreset(preset)}
           >
             <span
@@ -229,7 +230,7 @@
     {/if}
 
     {#if error}
-      <div class="row"><div class="error">{error}</div></div>
+      <div class="row"><div class="error">{errorText(error)}</div></div>
     {/if}
 
     {#if config.kind !== 'none'}

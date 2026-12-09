@@ -1,4 +1,5 @@
 import { send, type Message } from '../core/messages'
+import { errorText } from '../i18n/errors.svelte'
 import { toast } from '../ui/toast.svelte'
 
 export interface ActResult<T> {
@@ -13,7 +14,7 @@ export const act = async <T = unknown>(message: Message, successText?: string): 
     if (successText) toast(successText)
     return { ok: true, result }
   } catch (e) {
-    toast(e instanceof Error ? e.message : String(e), 'error')
+    toast(errorText(e), 'error')
     return { ok: false }
   }
 }
