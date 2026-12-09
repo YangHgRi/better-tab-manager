@@ -13,6 +13,8 @@
   import { act } from './actions'
   import { startAutoScroll, stopAutoScroll } from './dnd-autoscroll'
   import TabRow from './TabRow.svelte'
+  import HighlightedText from '../ui/HighlightedText.svelte'
+  import { filters } from './filters.svelte'
   import { canOpenFileUrls, isFileUrl } from '../core/file-urls'
   import { showFileAccessToast } from './file-access'
   import { t } from '../i18n/i18n.svelte'
@@ -35,6 +37,7 @@
   } from '../ui/selection.svelte'
 
   let { list, canDrag = false }: { list: TabList; canDrag?: boolean } = $props()
+  const searchQuery = $derived(filters.query.trim().toLowerCase())
 
   interface TabDndItem {
     id: string
@@ -486,7 +489,7 @@
       />
     {:else}
       <button class="title" class:untitled={!list.title} onclick={startTitleEdit} title={t('card.clickToRename')}>
-        <span class="title-text">{list.title || t('card.untitled')}</span>
+        <span class="title-text"><HighlightedText text={list.title || t('card.untitled')} query={list.title ? searchQuery : ''} /></span>
       </button>
     {/if}
 
@@ -618,6 +621,7 @@
             display={app.opts.itemDisplay}
             hideFavicon={app.opts.hideFavicon}
             removeVisible={app.opts.tabRemove}
+            {searchQuery}
             onOpen={keep => openTab(index, keep)}
             onRemove={() => removeTab(index)}
             onRemoveSelection={removeSelected}

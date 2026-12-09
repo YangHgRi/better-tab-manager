@@ -3,6 +3,7 @@
   import type { Options } from '../core/options'
   import { GROUP_COLORS } from '../ui/colors'
   import Icon from '../ui/Icon.svelte'
+  import HighlightedText from '../ui/HighlightedText.svelte'
   import { t } from '../i18n/i18n.svelte'
   import {
     addSelect,
@@ -23,6 +24,7 @@
     display,
     hideFavicon,
     removeVisible = 'hover',
+    searchQuery = '',
     onOpen,
     onRemove,
     onRemoveSelection = () => {},
@@ -35,6 +37,8 @@
     hideFavicon: boolean
     /** Whether the remove button shows always or only on row hover. */
     removeVisible?: 'hover' | 'always'
+    /** Normalized list-page search; omitted outside search results. */
+    searchQuery?: string
     /** keep = true when a modifier (cmd/ctrl) is held, meaning "don't remove". */
     onOpen: (keep: boolean) => void
     onRemove: () => void
@@ -53,6 +57,8 @@
       return ''
     }
   })
+  const urlMatches = $derived(Boolean(searchQuery) && tab.url.toLowerCase().includes(searchQuery))
+  const displayedUrl = $derived(urlMatches ? tab.url : domain || tab.url)
 
   const letter = $derived((tab.title || domain || '?').charAt(0).toUpperCase())
   // While a multi-drag is in flight the rows reorder under svelte-dnd-action, so
@@ -162,11 +168,11 @@
     {/if}
 
     {#if display === 'url'}
-      <span class="url only">{tab.url}</span>
+      <span class="url only"><HighlightedText text={tab.url} query={searchQuery} /></span>
     {:else}
-      <span class="title">{tab.title || tab.url}</span>
-      {#if display === 'title-and-url'}
-        <span class="url">{domain || tab.url}</span>
+      <span class="title"><HighlightedText text={tab.title || tab.url} query={searchQuery} /></span>
+      {#if display === 'title-and-url' || urlMatches}
+        <span class="url"><HighlightedText text={displayedUrl} query={searchQuery} /></span>
       {/if}
     {/if}
 
