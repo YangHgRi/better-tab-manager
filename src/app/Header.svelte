@@ -44,9 +44,12 @@
 
 <header>
   <div class="bar">
-    <span class="wordmark">
+    <button class="wordmark" onclick={() => {
+      location.hash = '#/'
+      document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })
+    }}>
       <img class="wordmark-img" src="/icons/wordmark-transparent.png" alt="Better Tab Manager" />
-    </span>
+    </button>
 
     {#if route === 'lists' && tagCounts.length > 0}
       <div class="tags">
