@@ -9,6 +9,7 @@
   import BackgroundSection from '../feature-background/BackgroundSection.svelte'
   import ImportExport from './ImportExport.svelte'
   import ShortcutsSection from './ShortcutsSection.svelte'
+  import MaintenanceSection from './MaintenanceSection.svelte'
   import SyncSection from './SyncSection.svelte'
   import TabRow from './TabRow.svelte'
 
@@ -325,6 +326,7 @@
     </div>
   </section>
 
+  <MaintenanceSection />
   <ShortcutsSection />
   <SyncSection />
   <ImportExport />
