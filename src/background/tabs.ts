@@ -27,7 +27,8 @@ export const openTabLists = async (targetWindowId?: number) => {
       // tab was closed; fall through and create a new one
     }
   }
-  const created = await chrome.tabs.create({ url: APP_URL, windowId })
+  const opts = await getOptions()
+  const created = await chrome.tabs.create({ url: APP_URL, windowId, pinned: opts.pinListPage })
   await chrome.storage.session.set({ appTabIds: { ...appTabIds, [windowId]: created.id } })
 }
 
