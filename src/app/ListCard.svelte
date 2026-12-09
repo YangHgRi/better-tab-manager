@@ -4,6 +4,7 @@
   import { dndzone, type DndEvent } from 'svelte-dnd-action'
   import { placeTabsInGroup } from '../core/grouping'
   import type { TabItem, TabList } from '../core/types'
+  import type { RemovalUndo } from '../core/messages'
   import { COLOR_NAMES, LIST_COLORS, colorOf } from '../ui/colors'
   import Icon from '../ui/Icon.svelte'
   import { app } from '../ui/state.svelte'
@@ -18,7 +19,6 @@
   import { errorText } from '../i18n/errors.svelte'
   import { announceDrag } from '../ui/dnd'
   import {
-    type CarriedTab,
     type DragItem,
     beginMultiDrag,
     carriedGroup,
@@ -286,15 +286,10 @@
     act({ type: 'list-update', id: list._id, patch: { color } })
   }
 
-  /** Captures the list and its position so an undo can put it right back. */
-  const captureForUndo = () => ({
-    copy: $state.snapshot(list) as TabList,
-    index: Math.max(0, app.lists.findIndex(l => l._id === list._id)),
-  })
-
-  const undoAction = ({ copy, index }: ReturnType<typeof captureForUndo>) => ({
+  /** Undo restores only the removed content and clears this operation's matching history entries. */
+  const undoAction = (undo: RemovalUndo) => ({
     label: t('card.undo'),
-    fn: () => act({ type: 'list-add', list: copy, index }),
+    fn: () => act({ type: 'removal-undo', undo }),
   })
 
   const restore = async (newWindow = false, removeArg?: boolean) => {
@@ -302,24 +297,24 @@
     // explicit menu choice wins; otherwise the "Opening a list" option decides
     // (pinned lists are never auto-removed)
     const remove = removeArg ?? (app.opts.openListAction === 'open-and-remove' && !list.pinned)
-    const captured = remove ? captureForUndo() : null
-    const { ok, result } = await act<{ blockedFiles?: number }>({ type: 'restore-list', id: list._id, newWindow, remove })
+    const { ok, result } = await act<{ blockedFiles: number; undo?: RemovalUndo }>({
+      type: 'restore-list', id: list._id, newWindow, remove,
+    })
     if (!ok) return
     // file:// tabs that couldn't open were kept in the list — explain how to fix it
     if (result?.blockedFiles) showFileAccessToast(result.blockedFiles)
-    else if (captured) toast(t('card.toastOpenedRemoved'), 'info', undoAction(captured))
+    if (result?.undo) toast(t('card.toastOpenedRemoved'), 'info', undoAction(result.undo))
   }
 
   const removeListNow = async () => {
     closeMenu()
     // No confirm dialog: deletion shows an Undo toast and stays recoverable in History.
-    const captured = captureForUndo()
     // fade the card out first, then mutate — the dnd flip then closes the gap.
     // (a Svelte out: transition here would fight svelte-dnd-action's DOM)
     leaving = true
     await new Promise(r => setTimeout(r, 150))
-    const { ok } = await act({ type: 'list-remove', id: list._id })
-    if (ok) toast(t('card.toastDeleted'), 'info', undoAction(captured))
+    const { ok, result } = await act<{ undo: RemovalUndo }>({ type: 'list-remove', id: list._id })
+    if (ok && result) toast(t('card.toastDeleted'), 'info', undoAction(result.undo))
     else leaving = false
   }
 
@@ -370,8 +365,10 @@
     // pinned lists never lose items (matches whole-list restore, which also
     // leaves pinned lists intact) — opening a single tab from one keeps it.
     if (!keep && !list.pinned && app.opts.itemClickAction === 'open-and-remove') {
-      const tabs = list.tabs.filter((_, i) => i !== index)
-      act({ type: 'list-update', id: list._id, patch: { tabs } })
+      const { ok, result } = await act<{ undo: RemovalUndo }>({
+        type: 'tab-remove', listId: list._id, index, url: tab.url,
+      })
+      if (ok && result) toast(t('card.toastOpenedRemoved'), 'info', undoAction(result.undo))
     }
   }
 
@@ -398,46 +395,16 @@
   })
 
   /** Removes every selected tab (× on a selected row), with a single undo toast. */
-  const removeSelected = () => {
+  const removeSelected = async () => {
     const carried = snapshotSelected()
     if (!carried.length) return
-    const n = carried.length
-    const bySource = new Map<string, number[]>()
-    for (const c of carried) {
-      const arr = bySource.get(c.listId) ?? []
-      arr.push(c.index)
-      bySource.set(c.listId, arr)
-    }
-    for (const [lid, idxs] of bySource) {
-      const src = app.lists.find(l => l._id === lid)
-      if (!src) continue
-      const rm = new Set(idxs)
-      const newTabs = src.tabs.filter((_, i) => !rm.has(i)).map(tb => $state.snapshot(tb))
-      act({ type: 'list-update', id: lid, patch: { tabs: newTabs } })
-    }
+    const { ok, result } = await act<{ undo: RemovalUndo }>({
+      type: 'tabs-remove',
+      tabs: carried.map(c => ({ listId: c.listId, index: c.index, url: c.tab.url })),
+    })
+    if (!ok || !result) return
     clearSelection()
-    toast(t('card.removedTabs', { n }), 'info', { label: t('card.undo'), fn: () => restoreCarried(carried) })
-  }
-
-  /** Undo of a bulk remove: put each tab back into its list (recreate the list if it's gone). */
-  const restoreCarried = (carried: CarriedTab[]) => {
-    const bySource = new Map<string, CarriedTab[]>()
-    for (const c of carried) {
-      const arr = bySource.get(c.listId) ?? []
-      arr.push(c)
-      bySource.set(c.listId, arr)
-    }
-    for (const [lid, items] of bySource) {
-      const src = app.lists.find(l => l._id === lid)
-      const ordered = [...items].sort((a, b) => a.index - b.index)
-      if (src) {
-        const tabs = src.tabs.map(tb => $state.snapshot(tb))
-        for (const c of ordered) tabs.splice(Math.min(c.index, tabs.length), 0, c.tab)
-        act({ type: 'list-update', id: lid, patch: { tabs } })
-      } else {
-        act({ type: 'list-add', list: { tabs: ordered.map(c => c.tab) } })
-      }
-    }
+    toast(t('card.removedTabs', { n: carried.length }), 'info', undoAction(result.undo))
   }
 
   const removeTab = async (index: number) => {
@@ -451,7 +418,14 @@
       await new Promise(r => setTimeout(r, 130))
     }
     // explicit deletion goes through the SW so the tab lands in History's tab trash
-    act({ type: 'tab-remove', listId: list._id, index, url: tab.url })
+    const { ok, result } = await act<{ undo: RemovalUndo }>({
+      type: 'tab-remove', listId: list._id, index, url: tab.url,
+    })
+    if (ok && result) toast(t('card.removedTabs', { n: 1 }), 'info', undoAction(result.undo))
+    else if (id) {
+      leavingTabs.delete(id)
+      leavingTabs = new Set(leavingTabs)
+    }
   }
 
   const accent = $derived(colorOf(list.color))

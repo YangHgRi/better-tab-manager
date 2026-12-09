@@ -46,6 +46,8 @@ export interface TrashTabEntry {
   /** The list it came from, so recovery can put it back. */
   listId: string
   listTitle: string
+  /** Source attributes for recreating the list; older entries may lack them. */
+  list?: Omit<TabList, 'tabs'>
   deletedAt: number
 }
 

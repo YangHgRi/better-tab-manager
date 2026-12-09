@@ -10,10 +10,14 @@ import {
   putTrashEntry,
   removeList,
   removeTabFromList,
+  removeOpenedTabs,
+  removeTabsFromLists,
   replaceLists,
   setListsOrder,
   restoreFromTrash,
   restoreTabFromTrash,
+  restoreTabTrashGroup,
+  undoRemoval,
   updateList,
 } from './background/mutations'
 import {
@@ -169,23 +173,26 @@ const handleMessage = async (message: Message, sender: chrome.runtime.MessageSen
       const lists = await getLists()
       const list = lists.find(l => l._id === message.id)
       if (!list) throw new LocalizedError('error.listMissing')
-      const { blocked } = await restoreList(list, { windowId: sender.tab?.windowId, newWindow: message.newWindow })
+      const { blocked, opened } = await restoreList(list, { windowId: sender.tab?.windowId, newWindow: message.newWindow })
       // callers that don't decide (e.g. the popup) fall back to the option
       const opts = await getOptions()
       const remove = message.remove ?? (opts.openListAction === 'open-and-remove' && !list.pinned)
-      if (remove) {
-        // file:// tabs that couldn't open stay in the list instead of being lost with it
-        if (blocked.length) await updateList(message.id, { tabs: blocked })
-        else await removeList(message.id)
-      }
-      return { blockedFiles: blocked.length }
+      // Keep blocked file:// tabs and other failed opens saved; only successful opens enter History.
+      const result = remove && opened.length ? await removeOpenedTabs(message.id, opened, true) : undefined
+      return { blockedFiles: blocked.length, ...(result?.undo.lists.length ? { undo: result.undo } : {}) }
     }
     case 'trash-restore':
-      return restoreFromTrash(message.id)
+      return restoreFromTrash(message.id, message.deletedAt, message.index)
     case 'tab-remove':
       return removeTabFromList(message.listId, message.index, message.url)
+    case 'tabs-remove':
+      return removeTabsFromLists(message.tabs)
+    case 'removal-undo':
+      return undoRemoval(message.undo)
     case 'tab-trash-restore':
       return restoreTabFromTrash(message.id)
+    case 'tab-trash-restore-group':
+      return restoreTabTrashGroup(message.listId)
     case 'trash-delete':
       return deleteTrashEntry(message.id, message.deletedAt)
     case 'trash-put':
