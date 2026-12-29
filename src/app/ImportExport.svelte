@@ -134,4 +134,33 @@
     gap: 8px;
     flex-shrink: 0;
   }
+
+  @media (max-width: 600px) {
+    .card {
+      padding: 4px 12px;
+    }
+
+    .row {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .text {
+      flex: 1 1 180px;
+    }
+
+    .btn-group {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+    }
+
+    .btn-group .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .row > .btn {
+      margin-left: auto;
+    }
+  }
 </style>

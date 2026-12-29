@@ -117,6 +117,16 @@ export const zhTW: Catalog = {
 
   // popup
   'popup.storeAll': '儲存所有分頁',
+  'popup.current': '目前',
+  'popup.storeCurrent': '儲存目前分頁',
+  'popup.selectAll': '全選',
+  'popup.clearSelection': '取消全選',
+  'popup.back': '返回',
+  'popup.cancel': '取消',
+  'popup.searchLists': '搜尋清單…',
+  'popup.matches': '儲存搜尋結果（{n}）',
+  'popup.ranges': '依範圍儲存',
+  'popup.noMatches': '沒有符合的結果',
   'popup.storeSelected': '儲存選取的分頁',
   'popup.recentLists': '最近的清單',
   'popup.restoreList': '還原此清單',

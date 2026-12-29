@@ -2,6 +2,7 @@
   import { cubicOut } from 'svelte/easing'
   import { dndzone, type DndEvent } from 'svelte-dnd-action'
   import { t } from '../i18n/i18n.svelte'
+  import { isMobile } from '../core/platform'
   import type { TabList } from '../core/types'
   import Icon from '../ui/Icon.svelte'
   import { app } from '../ui/state.svelte'
@@ -106,7 +107,7 @@
 
       <section>
         <h2 class="section-label">{t('lists.empty.waysHeading')}</h2>
-        <div class="ways">
+        <div class="ways" class:single={isMobile}>
           <article class="way">
             <div class="scene" aria-hidden="true">
               <div class="tb">
@@ -122,34 +123,36 @@
               <p>{t('lists.empty.toolbar')}</p>
             </div>
           </article>
-          <article class="way">
-            <div class="scene" aria-hidden="true">
-              <div class="pg"><i style="width: 60%"></i><i></i><i style="width: 85%"></i><i style="width: 40%"></i></div>
-              <div class="menu">
-                <i></i><i class="w2"></i>
-                <div class="hl"><span>Better Tab Manager</span><span>›</span></div>
-                <i class="w3"></i>
+          {#if !isMobile}
+            <article class="way">
+              <div class="scene" aria-hidden="true">
+                <div class="pg"><i style="width: 60%"></i><i></i><i style="width: 85%"></i><i style="width: 40%"></i></div>
+                <div class="menu">
+                  <i></i><i class="w2"></i>
+                  <div class="hl"><span>Better Tab Manager</span><span>›</span></div>
+                  <i class="w3"></i>
+                </div>
               </div>
-            </div>
-            <div class="way-text">
-              <h3>{t('lists.empty.rightClickLabel')}</h3>
-              <p>{t('lists.empty.rightClick')}</p>
-            </div>
-          </article>
-          <article class="way">
-            <div class="scene" aria-hidden="true">
-              <div class="keys">
-                {#each shortcutKeys as key, i}
-                  {#if i > 0}<span class="plus">+</span>{/if}<span class="key">{key}</span>
-                {/each}
+              <div class="way-text">
+                <h3>{t('lists.empty.rightClickLabel')}</h3>
+                <p>{t('lists.empty.rightClick')}</p>
               </div>
-            </div>
-            <div class="way-text">
-              <h3>{t('lists.empty.keyboardLabel')}</h3>
-              <p>{t('lists.empty.keyboard')}</p>
-            </div>
-            <button class="link" onclick={openShortcuts}>{t('lists.empty.setShortcut')} →</button>
-          </article>
+            </article>
+            <article class="way">
+              <div class="scene" aria-hidden="true">
+                <div class="keys">
+                  {#each shortcutKeys as key, i}
+                    {#if i > 0}<span class="plus">+</span>{/if}<span class="key">{key}</span>
+                  {/each}
+                </div>
+              </div>
+              <div class="way-text">
+                <h3>{t('lists.empty.keyboardLabel')}</h3>
+                <p>{t('lists.empty.keyboard')}</p>
+              </div>
+              <button class="link" onclick={openShortcuts}>{t('lists.empty.setShortcut')} →</button>
+            </article>
+          {/if}
         </div>
       </section>
 
@@ -305,6 +308,10 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .ways.single {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   @media (max-width: 680px) {
@@ -591,5 +598,77 @@
 
   .quiet:hover {
     background: var(--surface-hover);
+  }
+
+  @media (pointer: coarse) {
+    .cta {
+      min-height: 44px;
+    }
+
+    .quiet {
+      height: 40px;
+    }
+
+    .link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .page {
+      padding: 12px 14px 48px;
+    }
+
+    .lists {
+      gap: 10px;
+    }
+
+    :global(.comfortable) .lists {
+      gap: 14px;
+    }
+
+    .welcome {
+      gap: 22px;
+      padding: 16px 0 24px;
+    }
+
+    .hello h1 {
+      font-size: 22px;
+    }
+
+    .hello p {
+      font-size: 14.5px;
+    }
+
+    .cta {
+      min-height: 44px;
+    }
+
+    .way {
+      padding: 12px;
+    }
+
+    .link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 0;
+    }
+
+    .moving {
+      padding: 12px;
+    }
+
+    .moving-actions {
+      width: 100%;
+    }
+
+    .quiet {
+      height: 40px;
+      padding: 0 14px;
+    }
   }
 </style>

@@ -117,6 +117,16 @@ export const es: Catalog = {
 
   // popup
   'popup.storeAll': 'Guardar todas las pestañas',
+  'popup.current': 'Actual',
+  'popup.storeCurrent': 'Guardar la pestaña actual',
+  'popup.selectAll': 'Seleccionar todo',
+  'popup.clearSelection': 'Deseleccionar todo',
+  'popup.back': 'Atrás',
+  'popup.cancel': 'Cancelar',
+  'popup.searchLists': 'Buscar listas…',
+  'popup.matches': 'Guardar resultados ({n})',
+  'popup.ranges': 'Guardar por rango',
+  'popup.noMatches': 'Sin resultados',
   'popup.storeSelected': 'Guardar pestañas seleccionadas',
   'popup.recentLists': 'Listas recientes',
   'popup.restoreList': 'Restaurar esta lista',

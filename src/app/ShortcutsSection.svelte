@@ -105,4 +105,19 @@
   .row.action {
     justify-content: space-between;
   }
+
+  @media (max-width: 600px) {
+    .card {
+      padding: 4px 12px;
+    }
+
+    .row {
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .row.action {
+      gap: 10px;
+    }
+  }
 </style>

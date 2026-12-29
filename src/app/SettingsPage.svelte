@@ -4,6 +4,7 @@
   import { registeredLocales } from '../i18n/translate'
   import { LOCALES } from '../i18n/locales'
   import { setOptions } from '../core/storage'
+  import { isMobile } from '../core/platform'
   import { app } from '../ui/state.svelte'
   // optional feature — see src/feature-background/README.md
   import BackgroundSection from '../feature-background/BackgroundSection.svelte'
@@ -132,36 +133,38 @@
           onchange={e => update('pinListPage', e.currentTarget.checked)}
         />
       </label>
-      <div class="row">
-        <div class="text">
-          <div class="label">{t('settings.appearance.listActions.label')}</div>
-          <div class="desc">{t('settings.appearance.listActions.desc')}</div>
+      {#if !isMobile}
+        <div class="row">
+          <div class="text">
+            <div class="label">{t('settings.appearance.listActions.label')}</div>
+            <div class="desc">{t('settings.appearance.listActions.desc')}</div>
+          </div>
+          <select
+            class="select"
+            aria-label={t('settings.appearance.listActions.label')}
+            value={app.opts.listActions}
+            onchange={e => update('listActions', e.currentTarget.value as Options['listActions'])}
+          >
+            <option value="hover">{t('settings.appearance.showOnHover')}</option>
+            <option value="always">{t('settings.appearance.alwaysShow')}</option>
+          </select>
         </div>
-        <select
-          class="select"
-          aria-label={t('settings.appearance.listActions.label')}
-          value={app.opts.listActions}
-          onchange={e => update('listActions', e.currentTarget.value as Options['listActions'])}
-        >
-          <option value="hover">{t('settings.appearance.showOnHover')}</option>
-          <option value="always">{t('settings.appearance.alwaysShow')}</option>
-        </select>
-      </div>
-      <div class="row">
-        <div class="text">
-          <div class="label">{t('settings.appearance.tabRemove.label')}</div>
-          <div class="desc">{t('settings.appearance.tabRemove.desc')}</div>
+        <div class="row">
+          <div class="text">
+            <div class="label">{t('settings.appearance.tabRemove.label')}</div>
+            <div class="desc">{t('settings.appearance.tabRemove.desc')}</div>
+          </div>
+          <select
+            class="select"
+            aria-label={t('settings.appearance.tabRemove.label')}
+            value={app.opts.tabRemove}
+            onchange={e => update('tabRemove', e.currentTarget.value as Options['tabRemove'])}
+          >
+            <option value="hover">{t('settings.appearance.showOnHover')}</option>
+            <option value="always">{t('settings.appearance.alwaysShow')}</option>
+          </select>
         </div>
-        <select
-          class="select"
-          aria-label={t('settings.appearance.tabRemove.label')}
-          value={app.opts.tabRemove}
-          onchange={e => update('tabRemove', e.currentTarget.value as Options['tabRemove'])}
-        >
-          <option value="hover">{t('settings.appearance.showOnHover')}</option>
-          <option value="always">{t('settings.appearance.alwaysShow')}</option>
-        </select>
-      </div>
+      {/if}
       <!-- inert keeps the decorative demo rows out of the tab order and off assistive tech -->
       <div class="demo" inert aria-hidden="true">
         {#each demoTabs as tab (tab.url)}
@@ -176,43 +179,45 @@
   <section>
     <h2>{t('settings.storing.heading')}</h2>
     <div class="card">
-      <div class="row">
-        <div class="text">
-          <div class="label">{t('settings.toolbar.browserAction.label')}</div>
-          <div class="desc">
-            {#if app.opts.browserAction !== 'popup'}
-              {t('settings.toolbar.browserAction.descNonPopup')}
-            {:else}
-              {t('settings.toolbar.browserAction.descPopup')}
-            {/if}
-          </div>
-        </div>
-        <select
-          class="select"
-          aria-label={t('settings.toolbar.browserAction.label')}
-          value={app.opts.browserAction}
-          onchange={e => update('browserAction', e.currentTarget.value as Options['browserAction'])}
-        >
-          <option value="popup">{t('settings.toolbar.browserAction.popup')}</option>
-          <option value="store-selected">{t('settings.toolbar.browserAction.storeSelected')}</option>
-          <option value="store-all">{t('settings.toolbar.browserAction.storeAll')}</option>
-          <option value="show-list">{t('settings.toolbar.browserAction.showList')}</option>
-        </select>
-      </div>
-      {#each menuToggles.filter(toggle => toggle.key !== 'tabContext' || app.tabContextSupported) as toggle (toggle.key)}
-        <label class="row">
+      {#if !isMobile}
+        <div class="row">
           <div class="text">
-            <div class="label">{t(toggle.labelKey)}</div>
-            {#if toggle.descKey}<div class="desc">{t(toggle.descKey)}</div>{/if}
+            <div class="label">{t('settings.toolbar.browserAction.label')}</div>
+            <div class="desc">
+              {#if app.opts.browserAction !== 'popup'}
+                {t('settings.toolbar.browserAction.descNonPopup')}
+              {:else}
+                {t('settings.toolbar.browserAction.descPopup')}
+              {/if}
+            </div>
           </div>
-          <input
-            type="checkbox"
-            class="switch"
-            checked={app.opts[toggle.key] as boolean}
-            onchange={e => update(toggle.key, e.currentTarget.checked as never)}
-          />
-        </label>
-      {/each}
+          <select
+            class="select"
+            aria-label={t('settings.toolbar.browserAction.label')}
+            value={app.opts.browserAction}
+            onchange={e => update('browserAction', e.currentTarget.value as Options['browserAction'])}
+          >
+            <option value="popup">{t('settings.toolbar.browserAction.popup')}</option>
+            <option value="store-selected">{t('settings.toolbar.browserAction.storeSelected')}</option>
+            <option value="store-all">{t('settings.toolbar.browserAction.storeAll')}</option>
+            <option value="show-list">{t('settings.toolbar.browserAction.showList')}</option>
+          </select>
+        </div>
+        {#each menuToggles.filter(toggle => toggle.key !== 'tabContext' || app.tabContextSupported) as toggle (toggle.key)}
+          <label class="row">
+            <div class="text">
+              <div class="label">{t(toggle.labelKey)}</div>
+              {#if toggle.descKey}<div class="desc">{t(toggle.descKey)}</div>{/if}
+            </div>
+            <input
+              type="checkbox"
+              class="switch"
+              checked={app.opts[toggle.key] as boolean}
+              onchange={e => update(toggle.key, e.currentTarget.checked as never)}
+            />
+          </label>
+        {/each}
+      {/if}
       <div class="row">
         <div class="text">
           <div class="label">{t('settings.storing.openListPage.label')}</div>
@@ -327,7 +332,9 @@
   </section>
 
   <MaintenanceSection />
-  <ShortcutsSection />
+  {#if !isMobile}
+    <ShortcutsSection />
+  {/if}
   <SyncSection />
   <ImportExport />
 
@@ -506,5 +513,57 @@
   .switch:disabled {
     opacity: 0.4;
     cursor: default;
+  }
+
+  @media (max-width: 600px) {
+    .page {
+      padding: 16px 14px 40px;
+    }
+
+    .card {
+      padding: 4px 12px;
+    }
+
+    .row {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .text {
+      flex: 1 1 180px;
+    }
+
+    .select,
+    .lang-select {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+
+    :global(section[id]) {
+      scroll-margin-top: 64px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .row {
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+
+    .switch {
+      width: 44px;
+      height: 26px;
+    }
+
+    .switch::after {
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+    }
+
+    .switch:checked::after {
+      transform: translateX(18px);
+    }
   }
 </style>

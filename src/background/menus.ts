@@ -79,6 +79,7 @@ const createTabRoot = (contexts: chrome.contextMenus.ContextType[], visible: boo
   })
 
 export const rebuildMenus = async () => {
+  if (!chrome.contextMenus?.create || !chrome.contextMenus.removeAll) return
   await chrome.contextMenus.removeAll()
   const opts = await getOptions()
   const locale = resolveLocale(opts.locale, navigator.languages ?? [navigator.language])

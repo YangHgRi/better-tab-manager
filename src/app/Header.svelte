@@ -223,4 +223,88 @@
     background: var(--accent-soft);
     color: var(--accent);
   }
+
+  @media (pointer: coarse) {
+    .wordmark {
+      align-items: center;
+      min-height: 40px;
+    }
+
+    .search {
+      width: 40px;
+    }
+
+    .search .icon-btn,
+    .nav-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .tag-chip {
+      min-height: 32px;
+      padding: 4px 10px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bar {
+      flex-wrap: wrap;
+      padding: 8px 14px 6px;
+      gap: 8px;
+    }
+
+    .wordmark {
+      align-items: center;
+      min-height: 40px;
+    }
+
+    .wordmark-img {
+      width: 100px;
+    }
+
+    .tags {
+      order: 2;
+      flex: 0 0 100%;
+      margin-left: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .tags::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tag-chip {
+      flex: 0 0 auto;
+    }
+
+    .search {
+      width: 40px;
+    }
+
+    .search.open {
+      order: 1;
+      flex: 1 1 100%;
+      width: auto;
+    }
+
+    .bar:has(.search.open) .tags {
+      display: none;
+    }
+
+    .search .icon-btn,
+    .nav-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .search-input {
+      font-size: 16px;
+      padding: 8px 0;
+    }
+  }
 </style>

@@ -90,6 +90,7 @@
 
   .shell {
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
   }
@@ -143,5 +144,17 @@
 
   .sep {
     opacity: 0.6;
+  }
+
+  @media (pointer: coarse) {
+    .corner-status {
+      padding: 8px 12px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .corner-status {
+      display: none;
+    }
   }
 </style>

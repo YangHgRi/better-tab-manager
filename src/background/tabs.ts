@@ -1,6 +1,7 @@
 import { GROUP_TO_LIST_COLOR, placeTabsInGroup, splitByGroup } from '../core/grouping'
 import { splitOpenable } from '../core/file-urls'
-import { isStorableUrl, normalizeTab } from '../core/lists'
+import { normalizeTab } from '../core/lists'
+import { canStore, normalWindows } from '../core/store-targets'
 import { getLists, getOptions } from '../core/storage'
 import type { TabGroupInfo, TabItem, TabList } from '../core/types'
 import { appendTabsToGroupList, appendTabsToList, removeOpenedTabs } from './mutations'
@@ -9,7 +10,11 @@ const APP_URL = chrome.runtime.getURL('app.html')
 
 const getAllInWindow = (windowId: number) => chrome.tabs.query({ windowId })
 
-const getFocusedWindow = () => chrome.windows.getLastFocused({ windowTypes: ['normal'] })
+const getFocusedWindow = async () => {
+  if (chrome.windows?.getLastFocused) return chrome.windows.getLastFocused({ windowTypes: ['normal'] })
+  const [active] = await chrome.tabs.query({ active: true, currentWindow: true })
+  return { id: active.windowId }
+}
 
 /** Opens (or focuses) the list page, one per window. */
 export const openTabLists = async (targetWindowId?: number) => {
@@ -82,9 +87,7 @@ const toTabItem = (tab: chrome.tabs.Tab, groups?: Map<number, TabGroupInfo>): Ta
 /** Stores the given tabs and closes them; resolves to how many were stored. */
 export const storeTabs = async (tabs: chrome.tabs.Tab[], listId?: string): Promise<number> => {
   const opts = await getOptions()
-  let storable = tabs.filter(t => t.url && !t.url.startsWith(chrome.runtime.getURL('')))
-  if (opts.ignorePinned) storable = storable.filter(t => !t.pinned)
-  if (opts.excludeIllegalURL) storable = storable.filter(t => isStorableUrl(t.url!))
+  const storable = tabs.filter(tab => canStore(tab, opts))
   if (storable.length === 0) return 0
   const groups = await getGroupInfoMap(storable)
   const items = storable.map(t => toTabItem(t, groups))
@@ -126,6 +129,19 @@ const maybeOpenListPage = async (storingAll: boolean, windowId?: number) => {
   }
 }
 
+// Re-query by window and ID: tabs may have moved or closed since the picker opened.
+export const storePicked = async (windowId: number, ids: number[], listId?: string, quick = false) => {
+  const wanted = new Set(ids)
+  const [tabs, opts] = await Promise.all([getAllInWindow(windowId), getOptions()])
+  const picked = tabs.filter(tab => wanted.has(tab.id!) && canStore(tab, opts))
+  if (!picked.length) return 0
+  // Don't steal focus during consecutive picks. Still protect the last tab.
+  if (picked.length === tabs.length || listId != null || quick) {
+    await maybeOpenListPage(picked.length === tabs.length, windowId)
+  }
+  return storeTabs(picked, listId)
+}
+
 export const storeSelectedTabs = async (listId?: string, target?: chrome.tabs.Tab) => {
   const allTabs = target ? await getAllInWindow(target.windowId) : await getAllTabsInCurrentWindow()
   const tabs = target
@@ -141,13 +157,15 @@ export const storeAllTabs = async (listId?: string, target?: chrome.tabs.Tab) =>
   return storeTabs(tabs, listId)
 }
 
-export const storeAllTabsInAllWindows = async (windowId?: number) => {
-  const windows = await chrome.windows.getAll()
+export const storeAllTabsInAllWindows = async (windowId?: number, normalOnly = false) => {
+  const windows = await (normalOnly ? normalWindows() : chrome.windows.getAll())
+  if (normalOnly && (windows.length < 2 || !windows.some(win => win.id === windowId))) return 0
+  // Snapshot before opening the list page or the replacement new tab.
+  const groups = await Promise.all(windows.map(win => getAllInWindow(win.id!)))
   await maybeOpenListPage(true, windowId)
-  for (const win of windows) {
-    const tabs = await getAllInWindow(win.id!)
-    await storeTabs(tabs)
-  }
+  let stored = 0
+  for (const tabs of groups) stored += await storeTabs(tabs)
+  return stored
 }
 
 const storeGrouped = async (which: 'left' | 'right' | 'twoSide', listId?: string, target?: chrome.tabs.Tab) => {
@@ -242,7 +260,7 @@ export const restoreList = async (
   if (openable.length === 0) return { blocked, opened: [] }
   // explicit request wins; otherwise the restorePosition option decides
   const openInNewWindow = newWindow ?? (await getOptions()).restorePosition === 'new-window'
-  if (openInNewWindow) {
+  if (openInNewWindow && chrome.windows?.create) {
     const created = await chrome.windows.create({ url: openable.map(t => t.url) })
     const createdTabs: { id: number; windowId?: number; group?: TabGroupInfo }[] = []
     const opened: TabItem[] = []

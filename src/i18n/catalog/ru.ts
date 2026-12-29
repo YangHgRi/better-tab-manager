@@ -117,6 +117,16 @@ export const ru: Catalog = {
 
   // popup
   'popup.storeAll': 'Сохранить все вкладки',
+  'popup.current': 'Текущая',
+  'popup.storeCurrent': 'Сохранить текущую вкладку',
+  'popup.selectAll': 'Выбрать все',
+  'popup.clearSelection': 'Снять выделение',
+  'popup.back': 'Назад',
+  'popup.cancel': 'Отмена',
+  'popup.searchLists': 'Поиск списков…',
+  'popup.matches': 'Сохранить результаты ({n})',
+  'popup.ranges': 'Сохранить по диапазону',
+  'popup.noMatches': 'Нет совпадений',
   'popup.storeSelected': 'Сохранить выбранные вкладки',
   'popup.recentLists': 'Недавние списки',
   'popup.restoreList': 'Восстановить этот список',

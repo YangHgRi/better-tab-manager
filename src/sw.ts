@@ -48,6 +48,8 @@ import {
   storeAllTabs,
   storeAllTabsInAllWindows,
   storeLeftTabs,
+  storePicked,
+  storeTabGroup,
   storeRightTabs,
   storeSelectedTabs,
   storeTabs,
@@ -55,6 +57,7 @@ import {
 } from './background/tabs'
 import { LocalizedError, serializeError } from './core/errors'
 import type { Message } from './core/messages'
+import { isMobile } from './core/platform'
 import { getLists, getOptions } from './core/storage'
 
 /**
@@ -62,8 +65,8 @@ import { getLists, getOptions } from './core/storage'
  * other browserAction modes the popup is cleared and we handle the click here.
  */
 const applyBrowserAction = async () => {
-  const opts = await getOptions()
-  await chrome.action.setPopup({ popup: opts.browserAction === 'popup' ? 'popup.html' : '' })
+  const popup = isMobile || (await getOptions()).browserAction === 'popup'
+  await chrome.action.setPopup({ popup: popup ? 'popup.html' : '' })
 }
 
 chrome.action.onClicked.addListener(async () => {
@@ -75,7 +78,7 @@ chrome.action.onClicked.addListener(async () => {
 
 chrome.runtime.onInstalled.addListener(details => {
   if (details.reason === 'install' || details.reason === 'update') {
-    migrateFromV1().then(rebuildMenus).then(applyBrowserAction)
+    migrateFromV1().then(() => Promise.all([applyBrowserAction(), rebuildMenus()]))
   }
   // First run: the empty list page explains how to store the first tabs.
   if (details.reason === 'install') {
@@ -94,7 +97,7 @@ chrome.permissions.onRemoved.addListener(permissions => {
   if (permissions.permissions?.includes('bookmarks')) onBookmarkPermissionRemoved()
 })
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+chrome.contextMenus?.onClicked?.addListener((info, tab) => {
   handleMenuClick(info, tab)
 })
 
@@ -106,7 +109,7 @@ const commands: Record<string, () => Promise<unknown>> = {
   'open-lists': openTabLists,
 }
 
-chrome.commands.onCommand.addListener(command => {
+chrome.commands?.onCommand?.addListener(command => {
   commands[command]?.()
 })
 
@@ -150,6 +153,16 @@ const storeHandlers = {
 
 const handleMessage = async (message: Message, sender: chrome.runtime.MessageSender): Promise<unknown> => {
   switch (message.type) {
+    case 'store-picked':
+      return storePicked(message.windowId, message.ids, message.listId)
+    case 'store-normal-windows':
+      return storeAllTabsInAllWindows(message.windowId, true)
+    case 'store-current': {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+      if (!tab) return 0
+      return message.group ? storeTabGroup(tab, tab.windowId)
+        : storePicked(tab.windowId, [tab.id!], undefined, true)
+    }
     case 'store-tabs':
       return storeHandlers[message.which](message.listId)
     case 'store-window': {

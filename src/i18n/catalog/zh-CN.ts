@@ -117,6 +117,16 @@ export const zhCN: Catalog = {
 
   // popup
   'popup.storeAll': '存储所有标签页',
+  'popup.current': '当前',
+  'popup.storeCurrent': '存储当前标签页',
+  'popup.selectAll': '全选',
+  'popup.clearSelection': '取消全选',
+  'popup.back': '返回',
+  'popup.cancel': '取消',
+  'popup.searchLists': '搜索列表…',
+  'popup.matches': '存储搜索结果（{n}）',
+  'popup.ranges': '按范围存储',
+  'popup.noMatches': '没有匹配的结果',
   'popup.storeSelected': '存储选中的标签页',
   'popup.recentLists': '最近的列表',
   'popup.restoreList': '恢复此列表',

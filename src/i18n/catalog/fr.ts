@@ -117,6 +117,16 @@ export const fr: Catalog = {
 
   // popup
   'popup.storeAll': 'Enregistrer tous les onglets',
+  'popup.current': 'Actuel',
+  'popup.storeCurrent': 'Enregistrer l’onglet actuel',
+  'popup.selectAll': 'Tout sélectionner',
+  'popup.clearSelection': 'Tout désélectionner',
+  'popup.back': 'Retour',
+  'popup.cancel': 'Annuler',
+  'popup.searchLists': 'Rechercher des listes…',
+  'popup.matches': 'Enregistrer les résultats ({n})',
+  'popup.ranges': 'Enregistrer par plage',
+  'popup.noMatches': 'Aucun résultat',
   'popup.storeSelected': 'Enregistrer les onglets sélectionnés',
   'popup.recentLists': 'Listes récentes',
   'popup.restoreList': 'Restaurer cette liste',

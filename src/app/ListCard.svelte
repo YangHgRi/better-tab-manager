@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { flip } from 'svelte/animate'
   import { cubicOut } from 'svelte/easing'
   import { dndzone, type DndEvent } from 'svelte-dnd-action'
@@ -20,6 +21,7 @@
   import { t } from '../i18n/i18n.svelte'
   import { errorText } from '../i18n/errors.svelte'
   import { announceDrag } from '../ui/dnd'
+  import { isMobile } from '../core/platform'
   import {
     type DragItem,
     beginMultiDrag,
@@ -29,11 +31,14 @@
     dragSourceListId,
     endMultiDrag,
     isSelected,
+    remapListSelection,
+    selectListIndices,
     selection,
     selectionCount,
     selectedIndices,
     snapshotSelected,
     tabDnd,
+    trackDragSelection,
   } from '../ui/selection.svelte'
 
   let { list, canDrag = false }: { list: TabList; canDrag?: boolean } = $props()
@@ -67,7 +72,9 @@
 
   $effect(() => {
     const items = list.tabs.map((tab, i) => ({ id: `${list._id}:${i}:${tab.url}`, tab }))
-    if (!draggingTabs) tabItems = items
+    // Not reactive on draggingTabs: finishing a drag must keep the library's
+    // final order (and the selection remapped onto it) until storage catches up.
+    if (!untrack(() => draggingTabs)) tabItems = items
   })
 
   /** Build the dnd item id the same way the render effect does. */
@@ -81,6 +88,15 @@
   // running down the whole page.
   let dropHere = $state(false)
 
+  // A drag can legitimately change a list's size (rows dropped into or out of
+  // it). Remember the commit so the stale-index guard below doesn't clear the
+  // selection we just remapped onto the final row positions.
+  let dragLenGuard: { from: number; to: number } | null = null
+  const guardDragLength = (to: number) => {
+    const from = list.tabs.length
+    if (to !== from) dragLenGuard = { from, to }
+  }
+
   const onConsider = (e: CustomEvent<DndEvent<TabDndItem>>) => {
     announceDrag(e.detail, tabLabel, list.title || t('dnd.tabs'))
     const info = e.detail.info
@@ -93,6 +109,7 @@
     // buffer, so the drag stays as smooth as a single item (svelte-dnd-action's
     // documented multi-drag approach).
     if (info?.trigger === 'dragStarted' && info.id.startsWith(list._id + ':')) {
+      if (tabDnd.touch) trackDragSelection((listId, index, tab) => dndId(listId, index, tab.url))
       const grabbed = idIndex(info.id)
       if (isSelected(list._id, grabbed) && selectionCount() > 1) {
         // The whole selection, in final order: this list's selected rows by their
@@ -147,28 +164,46 @@
         // the source list the group left: persist what remains (its other selected
         // rows were already collapsed out during the drag)
         tabItems = items
+        if (tabDnd.touch) {
+          guardDragLength(items.length)
+          remapListSelection(list._id, items)
+        }
         act({ type: 'list-update', id: list._id, patch: { tabs: items.map(i => i.tab) } })
       }
       return
     }
 
     tabItems = items
+    if (tabDnd.touch) {
+      guardDragLength(items.length)
+      remapListSelection(list._id, items)
+    } else clearSelection()
     act({ type: 'list-update', id: list._id, patch: { tabs: items.map(i => i.tab) } })
-    clearSelection()
   }
 
   /** Drop target of a group move: drop the whole selection in at the release point, in order. */
   const finishMultiDrag = (items: TabDndItem[], grabbedId: string) => {
     const group = carriedGroup()
     const srcId = dragSourceListId()
-    // replace the grabbed row with the full ordered group at the drop position
+    // Replace the grabbed row with the full ordered group at the drop position.
+    // The destination may itself hold selected rows that are already part of the
+    // group, so take every group row out of `items` before inserting the group
+    // once (otherwise those rows would be duplicated).
     const p = items.findIndex(it => it.id === grabbedId)
+    const groupIds = new Set(group.map(g => g.id))
+    const removedBefore = items.slice(0, p).filter(it => groupIds.has(it.id)).length
+    const base = items.filter(it => !groupIds.has(it.id))
+    const insertAt = Math.max(0, p - removedBefore)
     const merged = [
-      ...items.slice(0, p),
+      ...base.slice(0, insertAt),
       ...group.map(g => ({ id: g.id, tab: g.tab })),
-      ...items.slice(p + 1),
+      ...base.slice(insertAt),
     ]
     tabItems = merged
+    if (tabDnd.touch) {
+      guardDragLength(merged.length)
+      selectListIndices(list._id, group.map((_, i) => insertAt + i))
+    } else clearSelection()
     act({ type: 'list-update', id: list._id, patch: { tabs: merged.map(i => i.tab) } })
 
     // Group rows from the grabbed item's own source list are removed by that
@@ -190,7 +225,6 @@
     }
 
     endMultiDrag()
-    clearSelection()
   }
 
   /**
@@ -404,7 +438,8 @@
   }
 
   // index-based selection would go stale if this list changes size out from under
-  // it, so drop the whole selection when that happens
+  // it, so drop the whole selection when that happens — except for the size
+  // change a drag just committed after remapping its selection.
   let prevLen = -1
   $effect(() => {
     const len = list.tabs.length
@@ -412,10 +447,15 @@
       prevLen = len
       return
     }
-    if (len !== prevLen) {
-      prevLen = len
-      if (selectedIndices(list._id).length) clearSelection()
+    if (len === prevLen) return
+    const prev = prevLen
+    prevLen = len
+    if (dragLenGuard && dragLenGuard.from === prev && dragLenGuard.to === len) {
+      dragLenGuard = null
+      return
     }
+    dragLenGuard = null
+    if (selectedIndices(list._id).length) clearSelection()
   })
 
   /** Removes every selected tab (× on a selected row), with a single undo toast. */
@@ -479,7 +519,7 @@
 
 <svelte:window onclick={onWindowClick} />
 
-<section class="card" class:leaving style:--list-accent={accent ?? 'transparent'} use:gateDragToHandle>
+<section class="card" class:leaving class:touch={isMobile} style:--list-accent={accent ?? 'transparent'} use:gateDragToHandle>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <header onclick={onHeaderClick}>
     {#if canDrag}
@@ -520,7 +560,7 @@
 
     <span class="meta">{t('card.tabCount', { n: list.tabs.length })} · {timeAgo(list.time)}</span>
 
-    <div class="actions" class:always={app.opts.listActions === 'always'}>
+    <div class="actions" class:always={isMobile || app.opts.listActions === 'always'}>
       <button class="open-btn" title={t('card.openAllTitle')} onclick={() => restore()}>{t('card.open')}</button>
       <button
         class="icon-btn pin-btn"
@@ -972,5 +1012,148 @@
     align-items: center;
     justify-content: center;
     box-shadow: var(--shadow);
+  }
+
+  /* Touch / hoverless: there is no hover to reveal the header actions, and an
+     untitled list must still show its name. */
+  .card.touch .actions {
+    opacity: 1;
+  }
+
+  .card.touch .title.untitled {
+    max-width: 90px;
+    padding-left: 6px;
+    padding-right: 6px;
+    opacity: 1;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .actions {
+      opacity: 1;
+    }
+
+    .title.untitled {
+      max-width: 90px;
+      padding-left: 6px;
+      padding-right: 6px;
+      opacity: 1;
+    }
+
+    .title:hover,
+    .open-btn:hover,
+    .menu-item:hover,
+    .tag:hover,
+    .icon-btn:hover {
+      background: none;
+    }
+
+    .icon-btn,
+    .grip,
+    .chevron {
+      width: 32px;
+      height: 32px;
+    }
+
+    .open-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+    }
+
+    .title {
+      min-height: 32px;
+    }
+
+    .title-input,
+    .tags-input {
+      min-height: 40px;
+      font-size: 16px;
+    }
+
+    .menu {
+      max-width: calc(100vw - 24px);
+    }
+
+    .menu-item {
+      min-height: 40px;
+      padding: 9px 10px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+    }
+
+    .tag {
+      min-height: 32px;
+      padding: 4px 10px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .card {
+      padding: 6px 8px 8px;
+    }
+
+    header {
+      flex-wrap: wrap;
+      gap: 2px 4px;
+      min-height: 40px;
+    }
+
+    .title,
+    .title-input {
+      order: 2;
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      text-align: left;
+    }
+
+    .title.untitled {
+      max-width: none;
+      padding-left: 4px;
+      padding-right: 4px;
+      opacity: 1;
+    }
+
+    .pin-badge {
+      order: 3;
+    }
+
+    .actions {
+      order: 4;
+      gap: 0;
+      flex-shrink: 0;
+    }
+
+    .actions .icon-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .open-btn {
+      padding: 4px 8px;
+    }
+
+    .meta {
+      order: 5;
+      flex: 0 0 100%;
+      padding-left: 2px;
+      font-size: 11.5px;
+    }
+
+    .menu {
+      min-width: 200px;
+    }
+
+    .tags,
+    .tags-editor {
+      padding-left: 12px;
+    }
+
+    .tags-editor {
+      padding-right: 2px;
+    }
   }
 </style>

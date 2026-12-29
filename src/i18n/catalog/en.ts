@@ -127,6 +127,16 @@ export const en: Catalog = {
 
   // popup
   'popup.storeAll': 'Store all tabs',
+  'popup.current': 'Current',
+  'popup.storeCurrent': 'Store current tab',
+  'popup.selectAll': 'Select all',
+  'popup.clearSelection': 'Deselect all',
+  'popup.back': 'Back',
+  'popup.cancel': 'Cancel',
+  'popup.searchLists': 'Search lists…',
+  'popup.matches': 'Store matches ({n})',
+  'popup.ranges': 'Store by range',
+  'popup.noMatches': 'No matches',
   'popup.storeSelected': 'Store selected tabs',
   'popup.recentLists': 'Recent lists',
   'popup.restoreList': 'Restore this list',

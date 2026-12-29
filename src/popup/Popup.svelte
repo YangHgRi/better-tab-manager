@@ -1,6 +1,9 @@
 <script lang="ts">
   import { openFileAccessSettings } from '../core/file-urls'
   import { send } from '../core/messages'
+  import { isMobile } from '../core/platform'
+  import { errorText } from '../i18n/errors.svelte'
+  import Picker from './Picker.svelte'
   import { applyLocale, t } from '../i18n/i18n.svelte'
   import Icon from '../ui/Icon.svelte'
   import { app, applyTheme, initState } from '../ui/state.svelte'
@@ -15,6 +18,44 @@
   })
 
   const recent = $derived(app.lists.slice(0, 6))
+  let page = $state<'home' | 'tabs' | 'lists'>('home')
+  let grouped = $state(false)
+  let error = $state('')
+  let busy = $state(false)
+  let height = $state(0)
+
+  const sizeSheet = () => {
+    // Reserve the host's native header. Don't base the requested height on the
+    // popup viewport itself: the browser sizes that viewport from our content.
+    height = Math.round(screen.availHeight * 0.85) - 56
+  }
+  if (isMobile) sizeSheet()
+
+  $effect(() => {
+    if (isMobile && page === 'home') {
+      chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+        grouped = tab?.groupId >= 0
+      }).catch(e => error = errorText(e))
+    }
+  })
+
+  const run = async (action: () => Promise<void>) => {
+    if (busy) return
+    error = ''
+    busy = true
+    try {
+      await action()
+    } catch (e) {
+      error = errorText(e)
+    } finally {
+      busy = false
+    }
+  }
+
+  const quickStore = (group: boolean) => run(async () => {
+    if (await send<number>({ type: 'store-current', group })) window.close()
+    else error = t('lists.empty.nothingToStore')
+  })
 
   const store = async (which: 'all' | 'selected') => {
     await send({ type: 'store-tabs', which })
@@ -69,16 +110,39 @@
     list.tabs.map(tb => tb.title?.trim() || tb.url).join('\n')
 </script>
 
-<main>
+<svelte:window onresize={isMobile ? sizeSheet : undefined} />
+
+{#snippet home()}
   <div class="actions">
-    <button class="action" onclick={() => store('all')}>
-      <Icon name="archive" size={17} />
-      <span>{t('popup.storeAll')}</span>
-    </button>
-    <button class="action" onclick={() => store('selected')}>
-      <Icon name="download" size={17} />
-      <span>{t('popup.storeSelected')}</span>
-    </button>
+    {#if isMobile}
+      <button class="action" onclick={() => quickStore(false)}>
+        <Icon name="download" size={17} />{t('popup.storeCurrent')}
+      </button>
+      {#if grouped}
+        <button class="action" onclick={() => quickStore(true)}>
+          <Icon name="layers" size={17} />{t('menu.storeGroup')}
+        </button>
+      {/if}
+      <button class="action" onclick={() => page = 'tabs'}>
+        <Icon name="archive" size={17} />{t('menu.storeTabs')}
+        <span class="next"><Icon name="chevron" /></span>
+      </button>
+      {#if app.lists.length}
+        <button class="action" onclick={() => page = 'lists'}>
+          <Icon name="copy" size={17} />{t('menu.toList')}
+          <span class="next"><Icon name="chevron" /></span>
+        </button>
+      {/if}
+    {:else}
+      <button class="action" onclick={() => store('all')}>
+        <Icon name="archive" size={17} />
+        <span>{t('popup.storeAll')}</span>
+      </button>
+      <button class="action" onclick={() => store('selected')}>
+        <Icon name="download" size={17} />
+        <span>{t('popup.storeSelected')}</span>
+      </button>
+    {/if}
   </div>
 
   {#if blockedFiles}
@@ -92,7 +156,7 @@
     <div class="section-label">{t('popup.recentLists')}</div>
     <div class="recent">
       {#each recent as list (list._id)}
-        <button class="recent-item" title={listTooltip(list)} onclick={() => restore(list._id)}>
+        <button class="recent-item" title={isMobile ? undefined : listTooltip(list)} onclick={() => run(() => restore(list._id))}>
           <span class="recent-title">{listLabel(list)}</span>
           <span class="slot">
             <span class="recent-count">{t('popup.tabCount', { n: list.tabs.length })}</span>
@@ -105,10 +169,19 @@
     <div class="empty">{t('popup.empty')}</div>
   {/if}
 
-  <button class="footer" onclick={openLists}>
-    <Icon name="layers" size={15} />
-    <span>{t('popup.openApp')}</span>
-  </button>
+{/snippet}
+
+<main class:mobile={isMobile} style:height={isMobile ? `${height}px` : undefined} aria-busy={busy}>
+  {#if page !== 'home'}
+    <Picker mode={page} {listLabel} back={() => page = 'home'} />
+  {:else}
+    <div class="home" inert={busy}>{@render home()}</div>
+    {#if error}<div class="error" role="alert">{error}</div>{/if}
+    <button class="footer" disabled={busy} onclick={() => run(openLists)}>
+      <Icon name="layers" size={15} />
+      <span>{t('popup.openApp')}</span>
+    </button>
+  {/if}
 </main>
 
 <style>
@@ -120,6 +193,27 @@
     gap: 6px;
   }
 
+  .home { display: contents; }
+  main.mobile {
+    width: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  .mobile .home {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .mobile .action, .mobile .recent-item, .mobile .footer {
+    min-height: 48px;
+    flex-shrink: 0;
+  }
+  .next { margin-left: auto; display: flex; transform: rotate(-90deg); }
+  .mobile .slot { display: flex; gap: 8px; }
+  .mobile .slot .restore-icon, .mobile .recent-item:hover .recent-count { visibility: visible; }
+  .error { color: var(--danger); overflow-wrap: anywhere; }
   .actions {
     display: flex;
     flex-direction: column;

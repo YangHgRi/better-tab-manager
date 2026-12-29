@@ -564,4 +564,101 @@
     margin-top: 10px;
     text-align: center;
   }
+
+  @media (max-width: 600px) {
+    .page {
+      padding: 16px 14px 60px;
+    }
+
+    .page-head {
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .page-head > .btn {
+      margin-left: auto;
+    }
+
+    .card {
+      padding: 4px 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'chev label actions'
+        'chev when actions';
+      align-items: center;
+      column-gap: 8px;
+      row-gap: 1px;
+      padding: 9px 0;
+    }
+
+    .row > .chevron {
+      grid-area: chev;
+    }
+
+    .row > .label {
+      grid-area: label;
+      align-self: end;
+    }
+
+    .row > .deleted-when {
+      grid-area: when;
+      align-self: start;
+      font-size: 11.5px;
+    }
+
+    .row > .actions {
+      grid-area: actions;
+    }
+
+    .tab-list {
+      padding-left: 12px;
+    }
+
+    .tab-domain {
+      display: none;
+    }
+
+    .merged-meta {
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      justify-content: center;
+      height: auto;
+      gap: 2px;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .actions.slide,
+    .entry:hover .actions.slide {
+      max-width: 88px;
+      opacity: 1;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .chev-col {
+      width: 36px;
+      height: 40px;
+    }
+
+    .tab {
+      min-height: 40px;
+      padding: 6px 8px;
+    }
+
+    .row {
+      min-height: 44px;
+    }
+
+    .see-all {
+      min-height: 40px;
+    }
+  }
 </style>

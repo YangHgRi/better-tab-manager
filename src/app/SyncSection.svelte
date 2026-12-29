@@ -377,4 +377,60 @@
   .switch:checked::after {
     transform: translateX(14px);
   }
+
+  @media (max-width: 600px) {
+    .card {
+      padding: 4px 12px;
+    }
+
+    .row {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .text {
+      flex: 1 1 180px;
+    }
+
+    .btn-group {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+    }
+
+    .btn-group .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .row > .btn {
+      margin-left: auto;
+    }
+
+    .connect .btn {
+      align-self: stretch;
+      justify-content: center;
+    }
+
+    .disclosure {
+      min-height: 44px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .switch {
+      width: 44px;
+      height: 26px;
+    }
+
+    .switch::after {
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+    }
+
+    .switch:checked::after {
+      transform: translateX(18px);
+    }
+  }
 </style>

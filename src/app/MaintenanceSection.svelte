@@ -149,8 +149,13 @@
   }
 
   @media (max-width: 600px) {
+    .card {
+      padding: 4px 12px;
+    }
+
     .row {
       flex-wrap: wrap;
+      gap: 8px 12px;
     }
 
     .text {

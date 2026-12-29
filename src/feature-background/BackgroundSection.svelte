@@ -492,4 +492,68 @@
   .switch:checked::after {
     transform: translateX(14px);
   }
+
+  @media (max-width: 600px) {
+    .card {
+      padding: 4px 12px;
+    }
+
+    .row {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .row:not(.stack) .text {
+      flex: 1 1 180px;
+    }
+
+    .desc {
+      overflow-wrap: anywhere;
+    }
+
+    .slots {
+      flex: 1 1 100%;
+    }
+
+    input[type='range'] {
+      flex: 1 1 140px;
+      width: 100%;
+      min-height: 32px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .swatch {
+      width: 56px;
+      height: 44px;
+    }
+
+    .badge {
+      width: 24px;
+      height: 24px;
+      top: -7px;
+      right: -7px;
+    }
+
+    .badge :global(svg) {
+      width: 11px;
+      height: 11px;
+    }
+
+    .switch {
+      width: 44px;
+      height: 26px;
+    }
+
+    .switch::after {
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+    }
+
+    .switch:checked::after {
+      transform: translateX(18px);
+    }
+  }
 </style>

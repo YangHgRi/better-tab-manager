@@ -67,4 +67,29 @@
   .action:hover {
     background: rgba(255, 255, 255, 0.15);
   }
+
+  @media (max-width: 600px) {
+    .toasts {
+      left: 12px;
+      right: 12px;
+      bottom: 16px;
+      transform: none;
+      align-items: stretch;
+    }
+
+    .toast {
+      max-width: none;
+      width: 100%;
+      justify-content: space-between;
+      padding: 11px 14px;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .action {
+      min-height: 40px;
+      padding: 8px 10px;
+      margin: -4px -6px -4px 0;
+    }
+  }
 </style>

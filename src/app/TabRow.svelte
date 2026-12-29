@@ -7,15 +7,17 @@
   import Icon from '../ui/Icon.svelte'
   import HighlightedText from '../ui/HighlightedText.svelte'
   import { t } from '../i18n/i18n.svelte'
+  import { isMobile } from '../core/platform'
+  import { longPressDrag } from '../ui/long-press'
   import {
     addSelect,
     armClickSuppression,
     checkboxesVisible,
     consumeClickSuppression,
-    drag,
     isSelected,
     selection,
     selectionCount,
+    tabDnd,
     toggleSelect,
   } from '../ui/selection.svelte'
 
@@ -83,11 +85,11 @@
   const displayedUrl = $derived(urlMatches ? tab.url : domain || tab.url)
 
   const letter = $derived((tab.title || domain || '?').charAt(0).toUpperCase())
-  // While a multi-drag is in flight the rows reorder under svelte-dnd-action, so
-  // the index-based highlight would chase the wrong rows — freeze the selection
-  // visuals during the drag. The move still commits on release from the snapshot.
-  const selected = $derived(isSelected(listId, index) && !drag.active)
-  const showCheck = $derived(checkboxesVisible() && !drag.active)
+  // While a drag is in flight the rows reorder under svelte-dnd-action, so the
+  // index-based highlight would chase the wrong rows — freeze the selection
+  // visuals during the drag. The selection is remapped on release.
+  const selected = $derived(isSelected(listId, index) && !tabDnd.dragging)
+  const showCheck = $derived(checkboxesVisible() && !tabDnd.dragging)
 
   // --- inline title edit (title only; the url is left alone) ---
   let editing = $state(false)
@@ -130,6 +132,16 @@
     onOpen(e.metaKey || e.ctrlKey)
   }
 
+  // Long press selects the row (adding it to any existing selection) and hands
+  // the still-down finger to svelte-dnd-action so it can be dragged immediately.
+  // A plain touch tap with a selection active arrives as a normal click above
+  // and toggles the row; once a row is selected, long-pressing it drags the whole
+  // selection (ListCard's multi-drag path).
+  const longPress = {
+    onLongPress: () => addSelect(listId, index),
+    disabled: () => tabDnd.dragging || !listId,
+  }
+
   const onRemoveClick = (e: MouseEvent) => {
     e.stopPropagation()
     if (selected && selectionCount() > 0) onRemoveSelection()
@@ -163,8 +175,10 @@
     class="row"
     class:selected
     class:blocked
+    class:touch={isMobile}
     role="button"
     tabindex="0"
+    use:longPressDrag={longPress}
     onpointerdown={onPointerDown}
     onpointerenter={onPointerEnter}
     onclick={onRowClick}
@@ -206,6 +220,7 @@
 
     <button
       class="icon-act edit"
+      class:always={isMobile}
       title={t('tab.edit')}
       aria-label={t('tab.edit')}
       onclick={e => {
@@ -218,7 +233,7 @@
 
     <button
       class="icon-act remove"
-      class:always={removeVisible === 'always'}
+      class:always={removeVisible === 'always' || isMobile}
       title={t('tab.remove')}
       aria-label={t('tab.remove')}
       onclick={onRemoveClick}
@@ -249,6 +264,7 @@
     border-radius: 7px;
     cursor: pointer;
     min-width: 0;
+    min-height: 34px;
   }
 
   .row:hover {
@@ -371,6 +387,7 @@
   }
 
   .row:hover .icon-act,
+  .icon-act.always,
   .remove.always {
     visibility: visible;
   }
@@ -452,5 +469,91 @@
     outline: none;
     font-size: 13px;
     min-width: 0;
+  }
+
+  /* Touch / hoverless: rows have no hover to reveal edit and remove controls,
+     and a long press shouldn't start selecting the tab text. */
+  .row.touch {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .row.touch .icon-act {
+    visibility: visible;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .row {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .row .icon-act {
+      visibility: visible;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+    }
+
+    .row {
+      min-height: 44px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .row.editing {
+      gap: 8px;
+    }
+
+    .edit-input {
+      min-height: 40px;
+      font-size: 16px;
+    }
+
+    .blocked-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+    }
+
+    .edit:hover,
+    .remove:hover {
+      background: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .row {
+      gap: 7px;
+      padding: 8px 6px 8px 12px;
+    }
+
+    .row.editing {
+      padding-left: 12px;
+    }
+
+    .row .icon-act {
+      visibility: visible;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+    }
+
+    .title {
+      min-width: 0;
+    }
+
+    .url {
+      min-width: 0;
+    }
+
+    .group {
+      max-width: 76px;
+    }
+
+    .blocked-note {
+      margin-left: 12px;
+    }
   }
 </style>

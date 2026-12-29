@@ -17,8 +17,11 @@ export interface TabSelector {
 
 export type Message =
   | { type: 'store-tabs'; which: StoreWhich; listId?: string }
+  | { type: 'store-picked'; windowId: number; ids: number[]; listId?: string }
+  | { type: 'store-normal-windows'; windowId: number }
   /** store every tab in the sender's own window except the extension's pages (the empty lists page's button) */
   | { type: 'store-window' }
+  | { type: 'store-current'; group: boolean }
   | { type: 'list-add'; list: Partial<TabList>; index?: number }
   | { type: 'list-update'; id: string; patch: Partial<TabList> }
   | { type: 'list-remove'; id: string }
